@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/l10n.dart';
 import '../models/registro_glicemia.dart';
 import '../models/tipo_refeicao.dart';
 import '../services/analytics_service.dart';
 import '../services/glicemia_service.dart';
+import '../services/unidade_service.dart';
 
 class FormRegistro extends StatefulWidget {
   final GlicemiaService service;
@@ -37,7 +39,7 @@ class _FormRegistroState extends State<FormRegistro> {
     super.didUpdateWidget(old);
     final e = widget.editando;
     if (e != null && e != old.editando) {
-      _glicemiaCtrl.text = e.valor.toString();
+      _glicemiaCtrl.text = UnidadeService.paraCampo(e.valor);
       _refeicao = e.refeicao;
     }
     if (e == null && old.editando != null) {
@@ -47,13 +49,15 @@ class _FormRegistroState extends State<FormRegistro> {
   }
 
   Future<void> _salvar() async {
-    final v = int.tryParse(_glicemiaCtrl.text);
+    final t = context.t;
+    final v = UnidadeService.paraMgdl(_glicemiaCtrl.text);
     if (v == null || v < 20 || v > 600) {
-      _snack('Informe um valor válido (20–600 mg/dL)', error: true);
+      _snack(t.valorInvalido(UnidadeService.numero(20), UnidadeService.numero(600),
+          UnidadeService.sufixo), error: true);
       return;
     }
     if (_refeicao == null) {
-      _snack('Selecione uma refeição', error: true);
+      _snack(t.selecioneRefeicao, error: true);
       return;
     }
     setState(() => _salvando = true);
@@ -76,10 +80,10 @@ class _FormRegistroState extends State<FormRegistro> {
         _glicemiaCtrl.clear();
         _refeicao = null;
         setState(() {});
-        _snack('Registro salvo!');
+        _snack(t.registroSalvo);
       }
     } catch (e) {
-      if (mounted) _snack('Não foi possível salvar. Tente novamente.', error: true);
+      if (mounted) _snack(t.erroSalvar, error: true);
     } finally {
       if (mounted) setState(() => _salvando = false);
     }
@@ -96,6 +100,8 @@ class _FormRegistroState extends State<FormRegistro> {
 
   @override
   Widget build(BuildContext context) {
+    UnidadeService.observar(context);
+    final t = context.t;
     final editando = widget.editando != null;
     return StreamBuilder<List<TipoRefeicao>>(
       stream: widget.service.streamRefeicoes(),
@@ -119,7 +125,7 @@ class _FormRegistroState extends State<FormRegistro> {
               children: [
                 Row(children: [
                   Text(
-                    editando ? 'Editar Registro' : 'Nova Medição',
+                    editando ? t.editarRegistro : t.novaMedicao,
                     style: GoogleFonts.nunitoSans(
                       fontSize: 16, fontWeight: FontWeight.w800,
                       color: const Color(0xFF1A1917),
@@ -130,7 +136,7 @@ class _FormRegistroState extends State<FormRegistro> {
                     TextButton.icon(
                       onPressed: widget.onCancelarEdicao,
                       icon: const Icon(Icons.close, size: 16),
-                      label: const Text('Cancelar'),
+                      label: Text(t.cancelar),
                       style: TextButton.styleFrom(
                         foregroundColor: const Color(0xFFEF4444),
                         textStyle: GoogleFonts.nunitoSans(fontWeight: FontWeight.w700),
@@ -151,7 +157,7 @@ class _FormRegistroState extends State<FormRegistro> {
                     child: _salvando
                         ? const SizedBox(width: 24, height: 24,
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                        : Text(editando ? 'Salvar alterações' : 'Salvar registro'),
+                        : Text(editando ? t.salvarAlteracoes : t.salvarRegistro),
                   ),
                 ),
               ],
@@ -166,12 +172,12 @@ class _FormRegistroState extends State<FormRegistro> {
     return DropdownButtonFormField<String>(
       initialValue: valor,
       isExpanded: true,
-      decoration: const InputDecoration(
-        labelText: 'Refeição',
-        prefixIcon: Icon(Icons.restaurant_menu_outlined, color: Color(0xFF2563EB)),
+      decoration: InputDecoration(
+        labelText: context.t.refeicao,
+        prefixIcon: const Icon(Icons.restaurant_menu_outlined, color: Color(0xFF2563EB)),
       ),
       items: refeicoes.isEmpty
-          ? [const DropdownMenuItem(value: '', child: Text('Nenhuma refeição cadastrada'))]
+          ? [DropdownMenuItem(value: '', child: Text(context.t.nenhumaRefeicao))]
           : refeicoes.map((r) => DropdownMenuItem(value: r.nome, child: Text(r.nome))).toList(),
       onChanged: refeicoes.isEmpty ? null : (v) => setState(() => _refeicao = v),
     );
@@ -183,7 +189,9 @@ class _FormRegistroState extends State<FormRegistro> {
       children: [
         TextField(
           controller: _glicemiaCtrl,
-          keyboardType: TextInputType.number,
+          // O teclado numérico do iOS não tem botão de fechar.
+          onTapOutside: (_) => FocusScope.of(context).unfocus(),
+          keyboardType: TextInputType.numberWithOptions(decimal: UnidadeService.emMmol),
           textAlign: TextAlign.center,
           style: GoogleFonts.nunitoSans(
             fontSize: 32, fontWeight: FontWeight.w900,
@@ -196,10 +204,10 @@ class _FormRegistroState extends State<FormRegistro> {
             contentPadding: const EdgeInsets.symmetric(vertical: 10),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.only(right: 14),
-          child: Text('mg/dL',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
+        Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: Text(UnidadeService.sufixo,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
                 color: Color(0xFF94A3B8))),
         ),
       ],

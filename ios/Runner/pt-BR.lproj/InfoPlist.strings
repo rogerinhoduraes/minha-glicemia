@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Minha Glicemia";
+"NSCameraUsageDescription" = "Usamos a câmera para você tirar a foto do paciente. A foto fica salva apenas neste aparelho.";
+"NSPhotoLibraryUsageDescription" = "Usamos suas fotos para você escolher a foto do paciente. A foto fica salva apenas neste aparelho.";
+"NSUserTrackingUsageDescription" = "Usamos o identificador do dispositivo para exibir anúncios mais relevantes. Seus dados de glicemia nunca são usados para esse fim.";

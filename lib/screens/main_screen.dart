@@ -2,11 +2,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../l10n/l10n.dart';
 import '../services/ads_service.dart';
 import '../services/auth_service.dart';
 import '../services/compra_service.dart';
 import '../services/foto_perfil_service.dart';
 import '../services/glicemia_service.dart';
+import '../services/unidade_service.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/fonte_faixas.dart';
 import 'home_screen.dart';
@@ -29,7 +31,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    _service.garantirRefeicoesIniciais();
+    _service.garantirRefeicoesIniciais(nomes: L10n.refeicoesPadrao);
     WidgetsBinding.instance.addPostFrameCallback((_) => AdsService.init());
   }
 
@@ -64,11 +66,10 @@ class _MainScreenState extends State<MainScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       if (!await CompraService.comprar()) {
-        messenger.showSnackBar(const SnackBar(
-          content: Text('Compra indisponível no momento. Tente novamente mais tarde.')));
+        messenger.showSnackBar(SnackBar(content: Text(L10n.atual.compraIndisponivel)));
       }
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('Não foi possível iniciar a compra.')));
+      messenger.showSnackBar(SnackBar(content: Text(L10n.atual.compraErro)));
     }
   }
 
@@ -76,28 +77,27 @@ class _MainScreenState extends State<MainScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await CompraService.restaurar();
-      messenger.showSnackBar(const SnackBar(content: Text('Compras restauradas.')));
+      messenger.showSnackBar(SnackBar(content: Text(L10n.atual.comprasRestauradas)));
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('Não foi possível restaurar as compras.')));
+      messenger.showSnackBar(SnackBar(content: Text(L10n.atual.restaurarErro)));
     }
   }
 
   Future<void> _excluirConta() async {
     final messenger = ScaffoldMessenger.of(context);
+    final t = context.t;
     final confirmou = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir conta?'),
-        content: const Text(
-          'Todos os seus registros, refeições e dados do paciente serão '
-          'apagados permanentemente. Esta ação não pode ser desfeita.'),
+        title: Text(t.excluirContaTitulo),
+        content: Text(t.excluirContaTexto),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar')),
+            child: Text(t.cancelar)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir',
+            child: Text(t.excluir,
               style: TextStyle(color: Color(0xFFEF4444)))),
         ],
       ),
@@ -110,14 +110,13 @@ class _MainScreenState extends State<MainScreen> {
       }, pedirSenha: _pedirSenha);
     } on FirebaseAuthException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(switch (e.code) {
-        'wrong-password' || 'invalid-credential' => 'Senha incorreta. Nada foi apagado.',
-        'user-mismatch' => 'Entre com a mesma conta usada no app. Nada foi apagado.',
-        'requires-recent-login' => 'Por segurança, saia, entre novamente e repita a exclusão.',
-        _ => 'Não foi possível excluir a conta. Tente novamente.',
+        'wrong-password' || 'invalid-credential' => t.senhaIncorretaNadaApagado,
+        'user-mismatch' => t.contaDiferente,
+        'requires-recent-login' => t.reloginNecessario,
+        _ => t.excluirErro,
       })));
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('Não foi possível excluir a conta. Tente novamente.')));
+      messenger.showSnackBar(SnackBar(content: Text(t.excluirErro)));
     }
   }
 
@@ -126,21 +125,21 @@ class _MainScreenState extends State<MainScreen> {
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Confirme sua senha'),
+        title: Text(context.t.confirmeSenha),
         content: TextField(
           controller: ctrl,
           obscureText: true,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Senha'),
+          decoration: InputDecoration(labelText: context.t.senha),
           onSubmitted: (v) => Navigator.pop(ctx, v),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar')),
+            child: Text(context.t.cancelar)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text),
-            child: const Text('Confirmar')),
+            child: Text(context.t.confirmar)),
         ],
       ),
     );
@@ -170,21 +169,21 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabIndex,
         onDestinationSelected: _onTabTap,
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.water_drop_outlined),
-            selectedIcon: Icon(Icons.water_drop),
-            label: 'Início',
+            icon: const Icon(Icons.water_drop_outlined),
+            selectedIcon: const Icon(Icons.water_drop),
+            label: context.t.tabInicio,
           ),
           NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
-            label: 'Relatório',
+            icon: const Icon(Icons.bar_chart_outlined),
+            selectedIcon: const Icon(Icons.bar_chart),
+            label: context.t.tabRelatorio,
           ),
           NavigationDestination(
-            icon: Icon(Icons.more_horiz),
-            selectedIcon: Icon(Icons.more_horiz),
-            label: 'Mais',
+            icon: const Icon(Icons.more_horiz),
+            selectedIcon: const Icon(Icons.more_horiz),
+            label: context.t.tabMais,
           ),
         ],
       ),
@@ -208,6 +207,7 @@ class _MaisSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(top: 12, bottom: 8),
@@ -224,7 +224,7 @@ class _MaisSheet extends StatelessWidget {
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.person_outline, color: Color(0xFF2563EB)),
-              title: Text('Dados do Paciente',
+              title: Text(t.maisPaciente,
                 style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
               onTap: () {
                 Navigator.pop(context);
@@ -234,7 +234,7 @@ class _MaisSheet extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.restaurant_menu_outlined, color: Color(0xFF2563EB)),
-              title: Text('Tipos de Refeição',
+              title: Text(t.maisRefeicoes,
                 style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
               onTap: () {
                 Navigator.pop(context);
@@ -244,13 +244,31 @@ class _MaisSheet extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.menu_book_outlined, color: Color(0xFF2563EB)),
-              title: Text('Faixas de glicemia e fonte',
+              title: Text(t.maisFaixas,
                 style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
               onTap: () => mostrarFonteFaixas(context),
             ),
             ListTile(
+              leading: const Icon(Icons.straighten, color: Color(0xFF2563EB)),
+              title: Text(t.maisUnidade,
+                style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
+              trailing: ValueListenableBuilder(
+                valueListenable: UnidadeService.atual,
+                builder: (context, unidade, _) => SegmentedButton<UnidadeGlicemia>(
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                  segments: const [
+                    ButtonSegment(value: UnidadeGlicemia.mgdl, label: Text('mg/dL')),
+                    ButtonSegment(value: UnidadeGlicemia.mmol, label: Text('mmol/L')),
+                  ],
+                  selected: {unidade},
+                  onSelectionChanged: (s) => UnidadeService.definir(s.first),
+                ),
+              ),
+            ),
+            ListTile(
               leading: const Icon(Icons.privacy_tip_outlined, color: Color(0xFF2563EB)),
-              title: Text('Política de Privacidade',
+              title: Text(t.maisPrivacidade,
                 style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
               onTap: () {
                 Navigator.pop(context);
@@ -262,7 +280,7 @@ class _MaisSheet extends StatelessWidget {
             if (AdsService.precisaOpcoesPrivacidade)
               ListTile(
                 leading: const Icon(Icons.tune_outlined, color: Color(0xFF2563EB)),
-                title: Text('Privacidade dos anúncios',
+                title: Text(t.maisPrivacidadeAnuncios,
                   style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
                 onTap: () {
                   Navigator.pop(context);
@@ -278,7 +296,7 @@ class _MaisSheet extends StatelessWidget {
                     valueListenable: CompraService.produto,
                     builder: (context, produto, _) => ListTile(
                       leading: const Icon(Icons.block, color: Color(0xFF2563EB)),
-                      title: Text('Remover anúncios',
+                      title: Text(t.maisRemoverAnuncios,
                         style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
                       trailing: produto == null
                           ? null
@@ -294,7 +312,7 @@ class _MaisSheet extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.redeem_outlined, color: Color(0xFF2563EB)),
-                    title: Text('Resgatar cupom',
+                    title: Text(t.maisCupom,
                       style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
                     onTap: () {
                       Navigator.pop(context);
@@ -303,7 +321,7 @@ class _MaisSheet extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.restore, color: Color(0xFF2563EB)),
-                    title: Text('Restaurar compras',
+                    title: Text(t.maisRestaurar,
                       style: GoogleFonts.nunitoSans(fontSize: 15, fontWeight: FontWeight.w700)),
                     onTap: () {
                       Navigator.pop(context);
@@ -316,7 +334,7 @@ class _MaisSheet extends StatelessWidget {
             const Divider(indent: 16, endIndent: 16, height: 24),
             ListTile(
               leading: const Icon(Icons.logout, color: Color(0xFFEF4444)),
-              title: Text('Sair',
+              title: Text(t.sair,
                 style: GoogleFonts.nunitoSans(
                   fontSize: 15, fontWeight: FontWeight.w700,
                   color: const Color(0xFFEF4444))),
@@ -327,7 +345,7 @@ class _MaisSheet extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.delete_forever_outlined, color: Color(0xFFEF4444)),
-              title: Text('Excluir conta',
+              title: Text(t.excluirConta,
                 style: GoogleFonts.nunitoSans(
                   fontSize: 15, fontWeight: FontWeight.w700,
                   color: const Color(0xFFEF4444))),

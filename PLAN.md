@@ -2,7 +2,7 @@
 
 ## Registrar medições {#registro}
 tech: HomeScreen + FormRegistro + ListaHistorico + GlicemiaService
-files: [lib/screens/home_screen.dart, lib/widgets/form_registro.dart, lib/widgets/lista_historico.dart, lib/services/glicemia_service.dart, lib/models/**, test/**]
+files: [lib/screens/home_screen.dart, lib/widgets/form_registro.dart, lib/widgets/lista_historico.dart, lib/services/glicemia_service.dart, lib/services/unidade_service.dart, lib/models/**, test/**]
 - [x] Testes dos models e do GlicemiaService {#testes}
   by: claude
 - [x] Corrigir erro do seletor de refeição e histórico espremido em telas baixas {#layout-home}
@@ -30,6 +30,10 @@ files: [lib/screens/paciente_screen.dart, lib/screens/refeicao_screen.dart, lib/
 - [x] Trocar a foto do paciente (galeria ou câmera), guardada só no aparelho {#foto-perfil}
   by: claude
   tech: image_picker + path_provider, arquivo perfil_<uid>.jpg em documentos; sem Firestore/Storage; apagada na exclusão da conta
+- [x] Lembretes tocam na hora local do aparelho, em qualquer país {#lembrete-fuso}
+  by: claude
+  from: agent
+  tech: flutter_timezone no lugar de America/Sao_Paulo fixo (fallback mantém São Paulo)
 
 ## Entrar e gerenciar a conta {#conta}
 tech: AuthService (e-mail, Google, Apple), exclusão de conta
@@ -61,7 +65,7 @@ files: [lib/services/ads_service.dart, lib/widgets/ad_banner.dart, lib/main.dart
 
 ## Publicar nas lojas {#lojas}
 tech: assinatura Android, entitlements/ATT/SKAdNetwork iOS, assets de loja
-files: [android/**, ios/**, docs/**, pubspec.yaml]
+files: [android/**, ios/**, docs/**, pubspec.yaml, l10n.yaml, lib/l10n/**]
 - [x] Restaurar CODE_SIGN_ENTITLEMENTS antes de enviar à App Store {#entitlements}
   by: claude
 - [x] Atualizar Gradle 9.3.1, AGP 9.1.0 e Kotlin 2.4.0 {#gradle}
@@ -94,9 +98,18 @@ files: [android/**, ios/**, docs/**, pubspec.yaml]
   by: claude
   from: agent
   tech: ação recomendada pelo Play Console na versão 7 (1.0.1); targetSdk 36 força edge-to-edge; MainActivity hoje é FlutterActivity pura. 2026-12-02: o Flutter já usa SystemUiMode.edgeToEdge por padrão (sem opt-out no SDK 36) e enableEdgeToEdge() é de ComponentActivity, então não foi adicionado; testado no emulador Android 17 (login, Início, Relatório com banner, menu Mais, diálogos): nada sob as barras do sistema
-- [ ] Mostrar glicemia em mmol/L para quem preferir {#unidade-mmol}
+- [x] Mostrar glicemia em mmol/L para quem preferir {#unidade-mmol}
+  by: claude
   from: agent
   tech: armazenamento segue em mg/dL inteiro; conversão na entrada, na exibição e no PDF (1 casa decimal, ÷18); padrão mg/dL, mmol/L por padrão só em regiões que usam essa unidade
+- [x] Traduzir o app para inglês e espanhol, com datas e números no formato de cada país {#i18n-en-es}
+  by: claude
+  from: agent
+  tech: gen-l10n (lib/l10n/app_{pt,en,es}.arb), idioma do aparelho com fallback para inglês; refeições padrão ganharam chave estável para não duplicar ao trocar de idioma; datas e números pelo país do aparelho quando o idioma coincide (en_GB → 02/12/2026); textos de permissão do iOS em pt-BR.lproj/en.lproj/es.lproj. Testado no simulador iOS em inglês (login, Início, mmol/L, Relatório, exclusão de conta) e PDF em pt/en/es; Android e espanhol não rodaram em aparelho (emulador sem espaço)
+- [~] Preparar a versão 1.1.0 e as páginas da loja em inglês e espanhol {#fichas-en-es}
+  by: claude
+  from: agent
+  tech: pubspec 1.1.0+8; textos em docs/store_listing.md; Play: traduções en-US, en-GB, es-419, es-ES salvas sem enviar para análise (vão junto com o build 1.1.0); App Store Connect fica com o dono (exige login)
 - [ ] Declarar o status de comerciante no Play Console até 01/02/2027 {#play-comerciante}
   from: agent
   tech: aviso da conta Novo Consultoria (4810291150440712710); declaração legal, quem preenche é o dono da conta
@@ -120,3 +133,4 @@ files: [android/**, ios/**, docs/**, pubspec.yaml]
 - 2026-10-29: foto do paciente fica só no aparelho (arquivo local por uid), sem Firebase Storage — evita mudar política de privacidade e rótulo de privacidade da App Store; não sincroniza entre aparelhos.
 - 2026-10-29: URL de marketing (https://rogerinhoduraes.github.io) vai na versão 1.0.1, pois a 1.0 está bloqueada; é por ela que o AdMob acha o app-ads.txt.
 - 2026-11-09: Android usa novo pacote com.minhaglicemia.app e é publicado direto na conta Novo Consultoria (4810291150440712710), em vez de transferir o pacote com.minhaglicemia.minha_glicemia da conta pessoal; só applicationId muda (namespace e MainActivity ficam). iOS não é afetado.
+- 2026-12-02: tradução (pt/en/es) e unidade mmol/L entram como tarefas nos componentes existentes (#lojas e #registro), sem componente novo; valores continuam gravados em mg/dL inteiro e o PDF troca caracteres sem glifo na fonte Helvetica (–, —, •, ≥) por equivalentes Latin-1.

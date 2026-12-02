@@ -1,0 +1,294 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Minha Glicemia",
+  "cancelar": "Cancelar",
+  "salvar": "Salvar",
+  "remover": "Remover",
+  "alterar": "Alterar",
+  "apagar": "Apagar",
+  "confirmar": "Confirmar",
+  "tentarNovamente": "Tentar novamente",
+  "erroDetalhe": "Erro: {erro}",
+  "@erroDetalhe": {
+    "placeholders": {
+      "erro": {
+        "type": "String"
+      }
+    }
+  },
+  "nivelNormal": "Normal",
+  "nivelAlto": "Alto",
+  "nivelMuitoAlto": "Muito alto",
+  "faixaNormal": "< {limite}",
+  "@faixaNormal": {
+    "placeholders": {
+      "limite": {
+        "type": "String"
+      }
+    }
+  },
+  "faixaAlto": "{inicio}–{fim}",
+  "@faixaAlto": {
+    "placeholders": {
+      "inicio": {
+        "type": "String"
+      },
+      "fim": {
+        "type": "String"
+      }
+    }
+  },
+  "faixaMuitoAlto": "≥ {limite}",
+  "@faixaMuitoAlto": {
+    "placeholders": {
+      "limite": {
+        "type": "String"
+      }
+    }
+  },
+  "nenhumaMedicao": "Nenhuma medição ainda",
+  "valorInvalido": "Informe um valor válido ({min}–{max} {unidade})",
+  "@valorInvalido": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "unidade": {
+        "type": "String"
+      }
+    }
+  },
+  "selecioneRefeicao": "Selecione uma refeição",
+  "registroSalvo": "Registro salvo!",
+  "erroSalvar": "Não foi possível salvar. Tente novamente.",
+  "editarRegistro": "Editar Registro",
+  "novaMedicao": "Nova Medição",
+  "salvarAlteracoes": "Salvar alterações",
+  "salvarRegistro": "Salvar registro",
+  "refeicao": "Refeição",
+  "nenhumaRefeicao": "Nenhuma refeição cadastrada",
+  "apagarRegistro": "Apagar registro?",
+  "historico": "Histórico",
+  "erroHistorico": "Não foi possível carregar o histórico.",
+  "faixasEFonte": "Faixas e fonte",
+  "faixasTitulo": "Faixas de glicemia",
+  "fonte": "Fonte",
+  "fonteFaixasTitulo": "Diretriz da Sociedade Brasileira de Diabetes, ed. 2026 — Diagnóstico de diabetes mellitus",
+  "tabela1": "Tabela 1",
+  "fonteFaixasAviso": "Faixas de referência informativas. Não substituem a avaliação do seu médico, que pode definir metas diferentes para você.",
+  "tabInicio": "Início",
+  "tabRelatorio": "Relatório",
+  "tabMais": "Mais",
+  "compraIndisponivel": "Compra indisponível no momento. Tente novamente mais tarde.",
+  "compraErro": "Não foi possível iniciar a compra.",
+  "comprasRestauradas": "Compras restauradas.",
+  "restaurarErro": "Não foi possível restaurar as compras.",
+  "excluirContaTitulo": "Excluir conta?",
+  "excluirContaTexto": "Todos os seus registros, refeições e dados do paciente serão apagados permanentemente. Esta ação não pode ser desfeita.",
+  "excluir": "Excluir",
+  "senhaIncorretaNadaApagado": "Senha incorreta. Nada foi apagado.",
+  "contaDiferente": "Entre com a mesma conta usada no app. Nada foi apagado.",
+  "reloginNecessario": "Por segurança, saia, entre novamente e repita a exclusão.",
+  "excluirErro": "Não foi possível excluir a conta. Tente novamente.",
+  "confirmeSenha": "Confirme sua senha",
+  "maisPaciente": "Dados do Paciente",
+  "maisRefeicoes": "Tipos de Refeição",
+  "maisFaixas": "Faixas de glicemia e fonte",
+  "maisPrivacidade": "Política de Privacidade",
+  "maisPrivacidadeAnuncios": "Privacidade dos anúncios",
+  "maisRemoverAnuncios": "Remover anúncios",
+  "maisCupom": "Resgatar cupom",
+  "maisRestaurar": "Restaurar compras",
+  "maisUnidade": "Unidade de glicemia",
+  "sair": "Sair",
+  "excluirConta": "Excluir conta",
+  "erroEmailNaoCadastrado": "E-mail não cadastrado.",
+  "erroSenhaIncorreta": "Senha incorreta.",
+  "erroEmailEmUso": "E-mail já cadastrado. Faça login.",
+  "erroSenhaFraca": "Senha muito fraca (mínimo 6 caracteres).",
+  "erroEmailInvalido": "E-mail inválido.",
+  "erroSemInternet": "Sem conexão com a internet.",
+  "erroMuitasTentativas": "Muitas tentativas. Tente mais tarde.",
+  "erroAutenticar": "Erro ao autenticar. Tente novamente.",
+  "erroGoogle": "Erro ao entrar com Google.",
+  "erroApple": "Erro ao entrar com Apple.",
+  "digiteEmailRedefinir": "Digite seu e-mail antes de redefinir a senha.",
+  "emailRedefinicaoEnviado": "E-mail de redefinição enviado para {email}.",
+  "@emailRedefinicaoEnviado": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "erroEnviarEmail": "Não foi possível enviar o e-mail.",
+  "slogan": "Monitore sua glicemia com facilidade",
+  "entrar": "Entrar",
+  "criarConta": "Criar conta",
+  "email": "E-mail",
+  "senha": "Senha",
+  "informeEmail": "Informe o e-mail",
+  "emailInvalido": "E-mail inválido",
+  "informeSenha": "Informe a senha",
+  "minimo6": "Mínimo 6 caracteres",
+  "esqueciSenha": "Esqueci minha senha",
+  "ou": "ou",
+  "continuarGoogle": "Continuar com Google",
+  "continuarApple": "Continuar com Apple",
+  "dadosSalvos": "Dados salvos!",
+  "idadeAnos": "{n, plural, =1{1 ano} other{{n} anos}}",
+  "@idadeAnos": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nomeCompleto": "Nome completo",
+  "informeNome": "Informe o nome",
+  "pesoKg": "Peso (kg)",
+  "pesoInvalido": "Peso inválido",
+  "idadeValor": "Idade: {idade}",
+  "@idadeValor": {
+    "placeholders": {
+      "idade": {
+        "type": "String"
+      }
+    }
+  },
+  "erroCamera": "Não foi possível usar a câmera ou a galeria.",
+  "escolherGaleria": "Escolher da galeria",
+  "tirarFoto": "Tirar foto",
+  "removerFoto": "Remover foto",
+  "alterarFoto": "Alterar foto do paciente",
+  "dataNascimento": "Data de nascimento",
+  "removerRefeicao": "Remover refeição?",
+  "horarioDe": "Horário — {nome}",
+  "@horarioDe": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "horarioAtual": "Horário atual: {horario}",
+  "@horarioAtual": {
+    "placeholders": {
+      "horario": {
+        "type": "String"
+      }
+    }
+  },
+  "horarioLembrete": "Horário do lembrete",
+  "novaRefeicaoHint": "Nova refeição...",
+  "definirHorario": "Definir horário",
+  "refeicaoJejum": "Em jejum",
+  "refeicaoPosJejum": "2h após jejum",
+  "refeicaoAlmoco": "Almoço",
+  "refeicaoPosAlmoco": "2h após Almoço",
+  "refeicaoCafeTarde": "Café da Tarde",
+  "refeicaoJantar": "Jantar",
+  "erroPdf": "Não foi possível gerar o PDF.",
+  "exportarPdf": "Exportar PDF",
+  "de": "De",
+  "ate": "Até",
+  "erroDados": "Não foi possível carregar os dados.",
+  "nenhumaMedicaoPeriodo": "Nenhuma medição no período selecionado.",
+  "periodoAnalisado": "Período analisado",
+  "inicio": "Início",
+  "fim": "Fim",
+  "total": "Total",
+  "medicoes": "{n, plural, =1{1 medição} other{{n} medições}}",
+  "@medicoes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resumoGeral": "Resumo geral",
+  "media": "Média",
+  "menor": "Menor",
+  "maior": "Maior",
+  "distribuicaoNivel": "Distribuição por nível",
+  "evolucao": "Evolução das medições",
+  "mediaPorRefeicao": "Média por refeição",
+  "pdfTitulo": "Relatório de Glicemia",
+  "pdfNenhumaMedicao": "Nenhuma medição no período.",
+  "pdfPeriodo": "Período: {periodo}",
+  "@pdfPeriodo": {
+    "placeholders": {
+      "periodo": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfGeradoEm": "Gerado em: {data}",
+  "@pdfGeradoEm": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfHistorico": "Histórico de Medições",
+  "pdfPagina": "Página {n}",
+  "@pdfPagina": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfIdade": "Idade: {idade}",
+  "@pdfIdade": {
+    "placeholders": {
+      "idade": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfPeso": "Peso: {peso} kg",
+  "@pdfPeso": {
+    "placeholders": {
+      "peso": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfPaciente": "Paciente:",
+  "pdfTotalMedicoes": "Total de medições no período: {n}",
+  "@pdfTotalMedicoes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfFaixaMuitoAlto": "{limite} ou mais",
+  "@pdfFaixaMuitoAlto": {
+    "placeholders": {
+      "limite": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfNivel": "Nível",
+  "pdfData": "Data",
+  "pdfHora": "Hora",
+  "pdfValor": "Valor",
+  "notifTitulo": "Hora de medir a glicemia",
+  "notifCorpo": "{refeicao} — registre sua medição agora",
+  "@notifCorpo": {
+    "placeholders": {
+      "refeicao": {
+        "type": "String"
+      }
+    }
+  },
+  "notifCanal": "Lembretes de Glicemia",
+  "notifCanalDescricao": "Lembretes para medir a glicemia"
+}

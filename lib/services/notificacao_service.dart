@@ -1,7 +1,9 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/l10n.dart';
 import '../models/tipo_refeicao.dart';
 
 class NotificacaoService {
@@ -9,13 +11,18 @@ class NotificacaoService {
   static bool _initialized = false;
 
   static const _channelId = 'lembretes_glicemia';
-  static const _channelName = 'Lembretes de Glicemia';
 
   static Future<void> init() async {
     if (_initialized) return;
 
     tz_data.initializeTimeZones();
-    tz.setLocalLocation(tz.getLocation('America/Sao_Paulo'));
+    // Fuso do aparelho, para os lembretes tocarem na hora local em qualquer país.
+    try {
+      final fuso = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(fuso.identifier));
+    } catch (_) {
+      tz.setLocalLocation(tz.getLocation('America/Sao_Paulo'));
+    }
 
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings(
@@ -58,14 +65,14 @@ class NotificacaoService {
 
       await _plugin.zonedSchedule(
         _idPara(r),
-        'Hora de medir a glicemia',
-        '${r.nome} — registre sua medição agora',
+        L10n.atual.notifTitulo,
+        L10n.atual.notifCorpo(r.nome),
         scheduled,
         NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
-            _channelName,
-            channelDescription: 'Lembretes para medir a glicemia',
+            L10n.atual.notifCanal,
+            channelDescription: L10n.atual.notifCanalDescricao,
             importance: Importance.high,
             priority: Priority.high,
             icon: '@mipmap/ic_launcher',

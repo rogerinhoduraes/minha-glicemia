@@ -7,16 +7,19 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'firebase_options.dart';
+import 'l10n/l10n.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/analytics_service.dart';
 import 'services/compra_service.dart';
 import 'services/notificacao_service.dart';
+import 'services/unidade_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await initializeDateFormatting('pt_BR');
+  await initializeDateFormatting();
+  await UnidadeService.init();
   await NotificacaoService.init();
   await CompraService.init();
   runApp(const App());
@@ -41,15 +44,21 @@ class App extends StatelessWidget {
     final tt = GoogleFonts.nunitoSansTextTheme(base.textTheme);
 
     return MaterialApp(
-      title: 'Minha Glicemia',
+      onGenerateTitle: (context) => context.t.appTitle,
       debugShowCheckedModeBanner: false,
-      locale: const Locale('pt', 'BR'),
-      supportedLocales: const [Locale('pt', 'BR')],
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeResolutionCallback: L10n.resolver,
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      // Mantém o idioma acessível fora da árvore e redesenha tudo ao trocar a unidade.
+      builder: (context, child) {
+        L10n.definir(context);
+        return UnidadeScope(child: child!);
+      },
       theme: base.copyWith(
         colorScheme: cs,
         textTheme: tt,

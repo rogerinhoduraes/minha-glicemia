@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Minha Glicemia";
+"NSCameraUsageDescription" = "We use the camera so you can take the patient's photo. The photo is stored only on this device.";
+"NSPhotoLibraryUsageDescription" = "We use your photos so you can choose the patient's photo. The photo is stored only on this device.";
+"NSUserTrackingUsageDescription" = "We use the device identifier to show more relevant ads. Your glucose data is never used for this.";

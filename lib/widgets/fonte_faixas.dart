@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const fonteFaixasTitulo =
-    'Diretriz da Sociedade Brasileira de Diabetes, ed. 2026 — Diagnóstico de diabetes mellitus';
+import '../l10n/l10n.dart';
+import '../services/unidade_service.dart';
+
 const fonteFaixasUrl =
     'https://diretriz.diabetes.org.br/diagnostico-de-diabetes-mellitus/';
-const fonteFaixasAviso =
-    'Faixas de referência informativas. Não substituem a avaliação do seu médico, '
-    'que pode definir metas diferentes para você.';
 
 /// Link "Faixas e fonte" que abre a explicação das faixas com a citação.
 class FonteFaixasLink extends StatelessWidget {
@@ -19,7 +17,7 @@ class FonteFaixasLink extends StatelessWidget {
     return TextButton.icon(
       onPressed: () => mostrarFonteFaixas(context),
       icon: const Icon(Icons.info_outline, size: 16),
-      label: Text('Faixas e fonte',
+      label: Text(context.t.faixasEFonte,
         style: GoogleFonts.nunitoSans(fontSize: 13, fontWeight: FontWeight.w700)),
       style: TextButton.styleFrom(
         foregroundColor: const Color(0xFF2563EB),
@@ -31,6 +29,8 @@ class FonteFaixasLink extends StatelessWidget {
 }
 
 Future<void> mostrarFonteFaixas(BuildContext context) {
+  final t = context.t;
+  final u = UnidadeService.sufixo;
   Widget faixa(Color cor, String nome, String valores) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(children: [
@@ -52,17 +52,20 @@ Future<void> mostrarFonteFaixas(BuildContext context) {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Faixas de glicemia',
+            Text(t.faixasTitulo,
               style: GoogleFonts.nunitoSans(fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
-            faixa(const Color(0xFF059669), 'Normal', '< 140 mg/dL'),
-            faixa(const Color(0xFFD97706), 'Alto', '140–199 mg/dL'),
-            faixa(const Color(0xFFDC2626), 'Muito alto', '≥ 200 mg/dL'),
+            faixa(const Color(0xFF059669), t.nivelNormal,
+                '${t.faixaNormal(UnidadeService.limiteAlto)} $u'),
+            faixa(const Color(0xFFD97706), t.nivelAlto,
+                '${t.faixaAlto(UnidadeService.limiteAlto, UnidadeService.fimAlto)} $u'),
+            faixa(const Color(0xFFDC2626), t.nivelMuitoAlto,
+                '${t.faixaMuitoAlto(UnidadeService.limiteMuitoAlto)} $u'),
             const SizedBox(height: 16),
-            Text('Fonte', style: GoogleFonts.nunitoSans(fontSize: 13,
+            Text(t.fonte, style: GoogleFonts.nunitoSans(fontSize: 13,
               fontWeight: FontWeight.w800, color: const Color(0xFF6B6860))),
             const SizedBox(height: 4),
-            Text('$fonteFaixasTitulo (Tabela 1).',
+            Text('${t.fonteFaixasTitulo} (${t.tabela1}).',
               style: GoogleFonts.nunitoSans(fontSize: 14)),
             TextButton.icon(
               onPressed: () => launchUrl(Uri.parse(fonteFaixasUrl),
@@ -72,7 +75,7 @@ Future<void> mostrarFonteFaixas(BuildContext context) {
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
             ),
             const SizedBox(height: 8),
-            Text(fonteFaixasAviso,
+            Text(t.fonteFaixasAviso,
               style: GoogleFonts.nunitoSans(fontSize: 13, color: const Color(0xFF6B6860))),
           ],
         ),
