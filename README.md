@@ -1,23 +1,27 @@
 # Minha Glicemia
 
-App Flutter para monitoramento pessoal de glicemia. Registre medições, associe-as a refeições e acompanhe o histórico em tempo real — com sincronização via Firebase e suporte a Android e iOS.
+Diário pessoal de glicemia em Flutter, para Android e iOS. O usuário registra medições, associa cada uma a uma refeição, acompanha o histórico e gera um relatório em PDF para o médico. Os dados ficam no Firebase, separados por conta.
+
+- Google Play: `com.minhaglicemia.app`
+- App Store: app id 6823675779 (bundle `com.minhaglicemia.minhaGlicemia`)
+- Versão atual: **1.1.0 (8)** — ver [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
 ## Funcionalidades
 
-- Registro de medições de glicemia (mg/dL) associadas a tipos de refeição
-- Classificação automática do nível: **Normal** (≤ 140), **Alto** (141–200), **Muito alto** (> 200)
-- Histórico em tempo real com edição e exclusão de registros
-- Relatório com seleção de período (padrão: últimos 30 dias) — gráfico de evolução com zonas coloridas por nível, média, menor/maior valor, distribuição e média por refeição
-- Exportação de PDF diagramado com resumo estatístico e histórico completo
-- Gestão de tipos de refeição personalizados com reordenação por arrastar
-- Horário definível por tipo de refeição (ex: "Em jejum — 07:00")
-- Lembretes push diários por refeição — ativar/desativar individualmente
-- Perfil do paciente (nome, peso, data de nascimento / idade calculada)
-- Autenticação com Google e Facebook
-- Banner AdMob adaptativo
-- Tema Material 3, localização pt-BR, fonte Nunito Sans
+- Registro de medições com data, hora e refeição
+- Unidade **mg/dL ou mmol/L** (Mais › Unidade de glicemia); o padrão segue a região do aparelho
+- Faixas de glicemia: **Normal** (< 140 mg/dL), **Alto** (140–199), **Muito alto** (≥ 200), com a fonte das faixas no app (Diretriz da SBD)
+- Histórico em tempo real com edição e exclusão
+- Relatório por período (padrão: últimos 30 dias): gráfico, média, menor/maior valor, distribuição por faixa e média por refeição
+- PDF do relatório para compartilhar
+- Refeições personalizáveis (adicionar, reordenar, horário); seis refeições padrão
+- Lembretes diários por refeição, no fuso horário local do aparelho
+- Perfil do paciente (nome, peso, data de nascimento) e foto guardada só no aparelho
+- Login por e-mail/senha, Google ou Apple; recuperação de senha; exclusão de conta pelo app
+- Interface em **português, inglês e espanhol** (outros idiomas caem para inglês)
+- Anúncios AdMob (banner e intersticial) com consentimento UMP/ATT, e compra única para removê-los (com resgate de cupom e restauração)
 
 ---
 
@@ -26,137 +30,94 @@ App Flutter para monitoramento pessoal de glicemia. Registre medições, associe
 | Camada | Tecnologia |
 |---|---|
 | UI | Flutter 3 · Material 3 · Google Fonts (Nunito Sans) |
-| Autenticação | Firebase Auth · Google Sign-In · Facebook Auth |
-| Banco de dados | Cloud Firestore |
-| Anúncios | Google Mobile Ads (AdMob) |
-| PDF / Impressão | `pdf` · `printing` |
-| Notificações | `flutter_local_notifications` · `timezone` |
-| Utilitários | `intl` (formatação de datas) |
+| Idiomas | `flutter_localizations` · gen-l10n (ARB) · `intl` |
+| Autenticação | Firebase Auth · Google Sign-In · Sign in with Apple |
+| Dados | Cloud Firestore · `shared_preferences` (preferências locais) |
+| Métricas | Firebase Analytics |
+| Anúncios e compras | Google Mobile Ads (AdMob + UMP) · App Tracking Transparency · `in_app_purchase` |
+| PDF | `pdf` · `printing` |
+| Notificações | `flutter_local_notifications` · `timezone` · `flutter_timezone` |
+| Foto | `image_picker` · `path_provider` |
 | Build | flutter_launcher_icons · flutter_native_splash |
 
 ---
 
-## Estrutura do projeto
+## Estrutura
 
 ```
 lib/
-├── main.dart                      # Bootstrap, tema e roteamento por auth state
-├── firebase_options.dart          # Config gerada pelo FlutterFire CLI
-├── models/
-│   ├── paciente.dart              # Paciente (nome, peso, dataNascimento, idade)
-│   ├── registro_glicemia.dart     # RegistroGlicemia + enum NivelGlicemia
-│   └── tipo_refeicao.dart         # TipoRefeicao (nome, ordem, horario, lembreteAtivo)
+├── main.dart                  # Firebase, serviços, tema, idiomas e roteamento por login
+├── firebase_options.dart      # Gerado pelo FlutterFire CLI (não editar)
+├── l10n/                      # app_{pt,en,es}.arb + código gerado + L10n (resolução e formato regional)
+├── models/                    # Paciente, RegistroGlicemia (+ NivelGlicemia), TipoRefeicao
 ├── services/
-│   ├── auth_service.dart          # Login Google/Facebook, logout
-│   ├── glicemia_service.dart      # CRUD registros, perfil, refeições (Firestore)
-│   ├── notificacao_service.dart   # Agendamento de lembretes push diários
-│   └── pdf_service.dart           # Geração de PDF do relatório
-├── screens/
-│   ├── login_screen.dart          # Tela de autenticação
-│   ├── home_screen.dart           # Tela principal (form + histórico)
-│   ├── paciente_screen.dart       # Edição de perfil do paciente
-│   ├── refeicao_screen.dart       # Gerenciamento de tipos de refeição
-│   └── relatorio_screen.dart      # Relatório com período e exportação PDF
-└── widgets/
-    ├── form_registro.dart         # Formulário de nova medição / edição
-    ├── lista_historico.dart       # Lista em tempo real dos últimos registros
-    └── ad_banner.dart             # Banner AdMob adaptativo
+│   ├── auth_service.dart          # E-mail, Google, Apple, reset de senha, exclusão de conta
+│   ├── glicemia_service.dart      # Único acesso ao Firestore (registros, perfil, refeições)
+│   ├── unidade_service.dart       # mg/dL ↔ mmol/L (gravação sempre em mg/dL)
+│   ├── notificacao_service.dart   # Lembretes diários no fuso local
+│   ├── pdf_service.dart           # PDF do relatório
+│   ├── ads_service.dart           # UMP → ATT → AdMob, intersticial
+│   ├── compra_service.dart        # Compra única "remover_anuncios"
+│   ├── foto_perfil_service.dart   # Foto do paciente no armazenamento local
+│   └── analytics_service.dart     # Eventos do Firebase Analytics
+├── screens/                   # login, main (abas + menu Mais), home, relatorio, paciente, refeicao
+└── widgets/                   # form_registro, lista_historico, ad_banner, fonte_faixas
+test/                          # modelos, GlicemiaService (fake Firestore), unidade, l10n, foto
+docs/                          # arquitetura, textos das lojas, páginas de suporte/privacidade, capturas
+scripts/ci-local.sh            # CI local (analyze + testes), chamado pelo hook pre-push
 ```
 
-Consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para o modelo de dados do Firestore e o fluxo de autenticação.
+Detalhes de dados e fluxos em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Textos das lojas em [docs/store_listing.md](docs/store_listing.md).
 
 ---
 
-## Configuração do ambiente
+## Ambiente
 
-### Pré-requisitos
-
-- Flutter SDK ≥ 3.x
-- Dart SDK ≥ 3.11.5
-- Conta Firebase (projeto criado)
-- Conta AdMob (app registrado)
-- App registrado no Google Cloud Console (OAuth) e no Facebook Developers
-
-### 1. Clone e instale dependências
+Pré-requisitos: Flutter 3 (Dart ≥ 3.11.5), Xcode com conta do time Apple (para iOS), CocoaPods, projeto Firebase.
 
 ```bash
-git clone <url-do-repo>
-cd minha_glicemia
 flutter pub get
+git config core.hooksPath .githooks   # ativa o CI local no push
 ```
 
-### 2. Firebase
+Arquivos locais, fora do Git:
 
-1. Instale o FlutterFire CLI: `dart pub global activate flutterfire_cli`
-2. Conecte ao seu projeto Firebase:
-   ```bash
-   flutterfire configure
-   ```
-   Isso gera `lib/firebase_options.dart` e adiciona `google-services.json` (Android) e `GoogleService-Info.plist` (iOS).
-
-3. No console do Firebase, ative os provedores de autenticação: **Google** e **Facebook**.
-
-4. Publique as regras do Firestore (`firestore.rules`):
-   ```bash
-   firebase deploy --only firestore:rules
-   ```
-
-### 3. Google Sign-In
-
-- **Android**: o `SHA-1` do certificado de debug/release deve estar registrado no Firebase Console → Configurações do projeto → Seus apps → Android.
-- **iOS**: adicione `CFBundleURLSchemes` no `Info.plist` com o `REVERSED_CLIENT_ID` do `GoogleService-Info.plist`.
-
-### 4. Facebook Login
-
-- Crie um app em [developers.facebook.com](https://developers.facebook.com).
-- **Android**: adicione `facebook_app_id`, `fb_login_protocol_scheme` e `facebook_client_token` no `AndroidManifest.xml`.
-- **iOS**: configure `CFBundleURLSchemes`, `FacebookAppID` e `FacebookClientToken` no `Info.plist`.
-
-### 5. AdMob
-
-Substitua os IDs de teste em [lib/widgets/ad_banner.dart](lib/widgets/ad_banner.dart) pelos IDs de produção do seu app:
-
-```dart
-const _adUnitIdAndroid = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
-const _adUnitIdIos     = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
-```
-
-### 6. Ícone e splash screen
-
-```bash
-dart run flutter_launcher_icons
-dart run flutter_native_splash:create
-```
-
----
-
-## Executando o app
-
-```bash
-# Debug
-flutter run
-
-# Release Android
-flutter build apk --release
-
-# Release iOS
-flutter build ipa --release
-```
-
----
-
-## Tópicos conhecidos
-
-| Item | Status |
+| Arquivo | Origem |
 |---|---|
-| IDs do AdMob ainda são de teste | Substituir antes de publicar |
-| Regras do Firestore escopadas por UID | Já aplicadas — ver `firestore.rules` |
-| Histórico limitado a 10 registros | Comportamento intencional para app simples |
-| Login anônimo no startup | Silencioso — dados não migram se usuário fizer login depois; ver `ARCHITECTURE.md` |
-| Lembretes push (Android 12+) | Requerem permissão `POST_NOTIFICATIONS` solicitada em tempo de execução |
+| `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist` | `flutterfire configure` / Console do Firebase |
+| `android/key.properties` + keystore | Chave de upload do Play (ver CLAUDE.md) |
+
+Regras do Firestore: `firebase deploy --only firestore:rules`.
 
 ---
 
-## Changelog
+## Comandos
 
-Ver [CHANGELOG.md](CHANGELOG.md).
+```bash
+flutter run                                  # debug
+flutter run --dart-define=ADS_EEA=true       # simula consentimento GDPR
+flutter run --dart-define=SEM_ANUNCIOS=true  # sem anúncios (capturas de tela)
+flutter analyze && flutter test              # ou scripts/ci-local.sh
+flutter gen-l10n                             # após editar lib/l10n/*.arb
+flutter build appbundle --release            # AAB para o Play
+flutter build ipa --release                  # archive + IPA para a App Store
+```
+
+---
+
+## Publicação
+
+- **Android:** `flutter build appbundle --release` gera `build/app/outputs/bundle/release/app-release.aab`. O upload é manual no Play Console (Produção › Criar nova versão).
+- **iOS:** com a conta Apple no Xcode, o archive é enviado por `xcodebuild -exportArchive` com `method=app-store-connect` e `destination=upload` (ou pelo Organizer). Depois, selecionar o build na versão do App Store Connect e enviar para revisão.
+- Antes de publicar: subir `version` no `pubspec.yaml`, rodar o CI local e atualizar o CHANGELOG e `docs/store_listing.md`.
+
+---
+
+## Pendências conhecidas
+
+| Item | Situação |
+|---|---|
+| Capturas de tela das lojas | Só em português |
+| Páginas de suporte e privacidade (github.io) | Só em português |
+| Declaração de status de comerciante (Play) | Até 01/02/2027 |
+| Novas perguntas de classificação etária (Apple) | Até 15/01/2027 |

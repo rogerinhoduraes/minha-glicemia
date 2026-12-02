@@ -1,41 +1,71 @@
 # Changelog
 
-Todas as mudanças relevantes do projeto estão documentadas aqui.
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
+Mudanças relevantes do projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
+Versões no formato `nome (build)`, como no `pubspec.yaml`.
 
 ---
 
-## [1.1.0] — 2026-05-16
+## [1.1.0 (8)] — 2026-12-02
+
+Enviada para revisão no Google Play e na App Store em 2026-12-02.
 
 ### Adicionado
-- Tela de Relatório com seleção de período (toque nas datas para alterar, padrão: últimos 30 dias)
-- Exportação de PDF diagramado via botão no topo da tela de Relatório
-- PDF gerado com: cabeçalho azul, dados do paciente, resumo (média/menor/maior), distribuição por nível com barras de progresso, média por refeição e tabela completa do histórico com linhas alternadas e badges coloridos
-- Numeração de páginas e rodapé em todas as páginas do PDF
-- Método `buscarRegistrosPorPeriodo` no `GlicemiaService` para consulta filtrada no Firestore
+- App em inglês e espanhol, além de português; outros idiomas usam inglês
+- Datas e números no formato da região do aparelho
+- Unidade mmol/L, além de mg/dL (Mais › Unidade de glicemia), com padrão pela região do aparelho; valores continuam gravados em mg/dL
+- Refeições padrão criadas no idioma do aparelho, identificadas por `chave`
+- Textos de permissão do iOS em pt-BR, inglês e espanhol
+- Fichas das lojas em inglês e espanhol (`docs/store_listing.md`)
 
 ### Corrigido
-- Bug de sintaxe em `PacienteScreen` que impedia compilação (parêntese extra na linha 143 e parêntese faltando no `SingleChildScrollView`)
-- Atributos estendidos macOS (`@xattr`) nos PNGs de recursos Android que bloqueavam o Gradle
-
-### Alterado
-- Campo de entrada de glicemia reduzido em 50% (fonte 64 → 32 pt, padding vertical 20 → 10) para ganhar mais espaço vertical no formulário
+- Exclusão de conta reautentica antes de apagar os dados
+- Lembretes usam o fuso horário local do aparelho (antes, fixo em São Paulo)
+- PDF: caracteres que a fonte não exibia, numeração de páginas e largura da coluna de hora
+- Teclado do registro fecha ao tocar fora do campo (iOS)
+- Layout edge-to-edge no Android
 
 ---
 
-## [1.0.0] — 2026-05-16
+## [1.0.1 (5–7)] — 2026-10-29 a 2026-11-16
+
+Primeira versão publicada: aprovada na App Store (build 5) e no Google Play (builds 6 e 7, Android aprovado em 2026-11-16). Inclui tudo o que está na 1.0.0 abaixo.
 
 ### Adicionado
-- Registro de medições de glicemia com valor em mg/dL e tipo de refeição
-- Classificação automática por nível: Normal (≤ 140), Alto (141–200), Muito Alto (> 200)
-- Histórico em tempo real dos últimos 10 registros via Firestore stream
-- Edição e exclusão de registros com confirmação
-- Perfil do paciente: nome, peso (kg), data de nascimento, idade calculada
-- Gerenciamento de tipos de refeição: adicionar, remover, reordenar por arrastar
-- Seis refeições padrão criadas automaticamente no primeiro uso
-- Autenticação com Google Sign-In e Facebook Login
-- Login anônimo silencioso no startup para acesso imediato
-- Banner AdMob adaptativo na base da tela
-- Tema Material 3 com fonte Nunito Sans e cores azul (#2563EB)
-- Splash screen e ícone gerados via `flutter_native_splash` e `flutter_launcher_icons`
-- Localização pt-BR em toda a interface e formatação de datas
+- Foto do paciente (galeria ou câmera), guardada só no aparelho
+
+### Alterado
+- Android publicado com o novo pacote `com.minhaglicemia.app`
+- Android usa o app AdMob vinculado ao Play; banner no formato padrão
+
+### Corrigido
+- Crash no release do Android
+
+---
+
+## [1.0.0 (1–4)] — 2026-10
+
+Enviada à Apple e rejeitada (diretrizes 1.4.1, 2.1(b) e 2.3.10); não chegou às lojas. As correções (fonte das faixas no app, captura e nota de revisão da compra) seguiram na 1.0.1.
+
+### Adicionado
+- Navegação inferior (Início, Relatório, Mais) e redesign das telas
+- Login por e-mail/senha, Google e Sign in with Apple; exclusão de conta pelo app
+- Consentimento UMP/ATT, banner e intersticial (antes de compartilhar o PDF)
+- Compra única para remover anúncios, com restauração e resgate de cupons
+- Fonte das faixas de glicemia no app (Diretriz da SBD)
+- Refeições padrão protegidas contra exclusão e recriadas se faltarem
+- Política de privacidade e página de suporte
+- Privacy manifest, entitlements e declaração de criptografia no iOS
+- Testes de modelos e do `GlicemiaService` com `fake_cloud_firestore`
+
+### Removido
+- Login com Facebook e login anônimo
+
+---
+
+## [0.x] — 2026-05 (desenvolvimento)
+
+- Registro de medições com refeição e classificação por faixa
+- Histórico em tempo real com edição e exclusão
+- Perfil do paciente, refeições personalizáveis com horário e lembretes
+- Relatório por período com exportação em PDF
+- Tema Material 3 com Nunito Sans, ícone e splash
