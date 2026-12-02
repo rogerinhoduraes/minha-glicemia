@@ -43,7 +43,8 @@ class AuthService {
     } catch (_) {}
   }
 
-  Future<User?> signInWithGoogle() async {
+  /// Abre o login Google. Retorna null se o usuário cancelou.
+  Future<OAuthCredential?> _googleCredential() async {
     await _initGoogle();
     final GoogleSignInAccount account;
     try {
@@ -52,10 +53,14 @@ class AuthService {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
       rethrow;
     }
-
-    final credential = GoogleAuthProvider.credential(
+    return GoogleAuthProvider.credential(
       idToken: account.authentication.idToken,
     );
+  }
+
+  Future<User?> signInWithGoogle() async {
+    final credential = await _googleCredential();
+    if (credential == null) return null;
     final result = await _auth.signInWithCredential(credential);
     return result.user;
   }
@@ -93,17 +98,33 @@ class AuthService {
     await _auth.signOut();
   }
 
-  /// Reautentica (Apple), apaga os dados via [apagarDados], revoga o token da
-  /// Apple e exclui o usuário. Retorna false se o usuário cancelou a reautenticação.
-  /// Pode lançar [FirebaseAuthException] com code `requires-recent-login`.
-  Future<bool> deleteAccount(Future<void> Function() apagarDados) async {
+  /// Reautentica pelo provedor do login, apaga os dados via [apagarDados],
+  /// revoga o token da Apple e exclui o usuário. A reautenticação vem antes de
+  /// apagar qualquer dado, para a conta nunca ficar viva e vazia.
+  /// [pedirSenha] é chamado para contas de e-mail/senha.
+  /// Retorna false se o usuário cancelou a reautenticação.
+  /// Pode lançar [FirebaseAuthException] (ex.: `invalid-credential`, `user-mismatch`).
+  Future<bool> deleteAccount(
+    Future<void> Function() apagarDados, {
+    required Future<String?> Function() pedirSenha,
+  }) async {
     final user = _auth.currentUser!;
+    final provedores = user.providerData.map((p) => p.providerId).toSet();
     String? appleCode;
-    if (user.providerData.any((p) => p.providerId == 'apple.com')) {
+    if (provedores.contains('apple.com')) {
       final apple = await _appleCredential();
       if (apple == null) return false;
       await user.reauthenticateWithCredential(apple.$1);
       appleCode = apple.$2;
+    } else if (provedores.contains('google.com')) {
+      final google = await _googleCredential();
+      if (google == null) return false;
+      await user.reauthenticateWithCredential(google);
+    } else if (provedores.contains('password')) {
+      final senha = await pedirSenha();
+      if (senha == null || senha.isEmpty) return false;
+      await user.reauthenticateWithCredential(
+          EmailAuthProvider.credential(email: user.email!, password: senha));
     }
     await apagarDados();
     if (appleCode != null) {
