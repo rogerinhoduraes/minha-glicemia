@@ -106,6 +106,10 @@ files: [android/**, ios/**, docs/**, pubspec.yaml, l10n.yaml, lib/l10n/**]
   by: claude
   from: agent
   tech: gen-l10n (lib/l10n/app_{pt,en,es}.arb), idioma do aparelho com fallback para inglês; refeições padrão ganharam chave estável para não duplicar ao trocar de idioma; datas e números pelo país do aparelho quando o idioma coincide (en_GB → 02/12/2026); textos de permissão do iOS em pt-BR.lproj/en.lproj/es.lproj. Testado no simulador iOS em inglês (login, Início, mmol/L, Relatório, exclusão de conta) e PDF em pt/en/es; Android e espanhol não rodaram em aparelho (emulador sem espaço)
+- [~] Preparar a versão 1.1.0 e as páginas da loja em inglês e espanhol {#fichas-en-es}
+  by: claude
+  from: agent
+  tech: pubspec 1.1.0+8; textos em docs/store_listing.md; Play: traduções en-US, en-GB, es-419, es-ES salvas sem enviar para análise (vão junto com o build 1.1.0); App Store Connect fica com o dono (exige login)
 - [ ] Declarar o status de comerciante no Play Console até 01/02/2027 {#play-comerciante}
   from: agent
   tech: aviso da conta Novo Consultoria (4810291150440712710); declaração legal, quem preenche é o dono da conta
