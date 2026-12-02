@@ -77,12 +77,12 @@ files: [android/**, ios/**, docs/**, pubspec.yaml, l10n.yaml, lib/l10n/**]
 - [~] Preencher a ficha da App Store (capturas iPhone e iPad, textos, privacidade, conta demo) {#asc-ficha}
   by: claude
   tech: feito textos, categoria, idade, preço, privacidade, capturas iPhone 6,3" (docs/store_assets/ios/iphone_6_3) e iPad 13", build 1.0.0 (2) enviado; faltam selecionar o build, captura da compra no IAP e enviar para revisão
-- [~] Corrigir a rejeição da Apple (1.4.1, 2.1(b), 2.3.10) e reenviar o build 1.0.0 (3) {#asc-rejeicao-1}
+- [x] Corrigir a rejeição da Apple (1.4.1, 2.1(b), 2.3.10) e reenviar o build 1.0.0 (3) {#asc-rejeicao-1}
   by: claude
-  tech: feito: Android fora da descrição, captura e nota de revisão no IAP remover_anuncios, builds 3 e 4 enviados; falta selecionar o build 4, incluir o IAP no envio e reenviar
+  tech: feito: Android fora da descrição, captura e nota de revisão no IAP remover_anuncios, builds 3 e 4 enviados; falta selecionar o build 4, incluir o IAP no envio e reenviar. 2026-12-02: superada — as correções seguiram na 1.0.1, aprovada
 - [x] Enviar a versão 1.0.1 (foto do paciente + URL de marketing) para revisão da Apple {#asc-1-0-1}
   by: claude
-  tech: build 1.0.1 (5) enviado para revisão em 2026-10-29 (Aguardando revisão, até 48 h), lançamento automático após aprovação
+  tech: build 1.0.1 (5) enviado para revisão em 2026-10-29 (Aguardando revisão, até 48 h), lançamento automático após aprovação. Aprovada: App Store Connect mostra 1.0.1 "Pronto para distribuição" (conferido em 2026-12-02)
 - [x] Depois da aprovação da 1.0.1: conferir o sellerUrl e liberar a veiculação de anúncios no AdMob {#admob-verificar}
   by: claude
   from: agent
@@ -93,7 +93,7 @@ files: [android/**, ios/**, docs/**, pubspec.yaml, l10n.yaml, lib/l10n/**]
   tech: 2026-11-16: já existia o app ~3491152786 vinculado ao Play (o antigo ~8654114705 não aceita o pacote); migrado o código para ele (manifest, banner 7426528361, intersticial 3790535685), versão 1.0.1+7 enviada para análise do Google em 2026-11-16 (a 1.0.1+6 segue publicada desde 13/11); quando aprovada, conferir no AdMob se o app passa a "Pronta" e concluir esta tarefa. 2026-12-02: AdMob mostra ~3491152786 "Pronta / Veiculação ativada" e app-ads.txt verificado (Play e App Store). Antes: "Veiculação limitada"; depende da publicação no Google Play (app com.minhaglicemia.app, id 4974213702572799963); no AdMob, Apps > Minha Glicemia Android > vincular à loja, usar o novo pacote
 - [ ] Depois que o Google liberar o app Android (revisão enviada em 2026-11-10, só Brasil): checar produção, produto e login {#android-pos-aprovacao}
   from: agent
-  tech: 1) confirmar a aprovação da 1.0.1+7 (enviada em 2026-11-16) em Visão geral da publicação; 2) instalar da loja e testar login Google (SHA do Play App Signing já está no Firebase) e Apple não se aplica; 3) testar a compra remover_anuncios (produto ATIVO, BRL 4,90, 174 países, só distribuído no Brasil; testar com conta em Configurações > Testes de licença); 4) vincular no AdMob ({#admob-android}); 5) se rejeitado, ler Atividades de envio; 6) (feito: PRs #3 e #4 mergeados)
+  tech: 1) confirmar a aprovação da 1.0.1+7 (enviada em 2026-11-16) em Visão geral da publicação; 2) instalar da loja e testar login Google (SHA do Play App Signing já está no Firebase) e Apple não se aplica; 3) testar a compra remover_anuncios (produto ATIVO, BRL 4,90, 174 países, só distribuído no Brasil; testar com conta em Configurações > Testes de licença); 4) vincular no AdMob ({#admob-android}); 5) se rejeitado, ler Atividades de envio; 6) (feito: PRs #3 e #4 mergeados). 2026-12-02: item 1 feito — Produção mostrava "Ativo, última versão 7 (1.0.1)"; itens 2 e 3 seguem abertos
 - [x] Testar o app de ponta a ponta no Android 15+ e chamar enableEdgeToEdge() na MainActivity {#android-edge-to-edge}
   by: claude
   from: agent
@@ -106,10 +106,10 @@ files: [android/**, ios/**, docs/**, pubspec.yaml, l10n.yaml, lib/l10n/**]
   by: claude
   from: agent
   tech: gen-l10n (lib/l10n/app_{pt,en,es}.arb), idioma do aparelho com fallback para inglês; refeições padrão ganharam chave estável para não duplicar ao trocar de idioma; datas e números pelo país do aparelho quando o idioma coincide (en_GB → 02/12/2026); textos de permissão do iOS em pt-BR.lproj/en.lproj/es.lproj. Testado no simulador iOS em inglês (login, Início, mmol/L, Relatório, exclusão de conta) e PDF em pt/en/es; Android e espanhol não rodaram em aparelho (emulador sem espaço)
-- [~] Preparar a versão 1.1.0 e as páginas da loja em inglês e espanhol {#fichas-en-es}
+- [x] Preparar a versão 1.1.0 e as páginas da loja em inglês e espanhol {#fichas-en-es}
   by: claude
   from: agent
-  tech: pubspec 1.1.0+8; textos em docs/store_listing.md; Play: traduções en-US, en-GB, es-419, es-ES salvas sem enviar para análise (vão junto com o build 1.1.0); App Store Connect fica com o dono (exige login)
+  tech: pubspec 1.1.0+8; textos em docs/store_listing.md. 2026-12-02: PRs #5 e #6 mergeados; release Android testado no emulador (pt/es/fr). Play: AAB 1.1.0 (8) a 100% + fichas en-US/en-GB/es-419/es-ES e pt-BR atualizada em revisão do Google (declaração de IA: não rotular). App Store: versão 1.1.0 com textos pt-BR, en-US, en-GB, es-MX, es-ES; build 8 enviado via xcodebuild (conta no Xcode do dono); em Aguardando revisão, lançamento automático após aprovação
 - [ ] Declarar o status de comerciante no Play Console até 01/02/2027 {#play-comerciante}
   from: agent
   tech: aviso da conta Novo Consultoria (4810291150440712710); declaração legal, quem preenche é o dono da conta
@@ -123,6 +123,7 @@ files: [android/**, ios/**, docs/**, pubspec.yaml, l10n.yaml, lib/l10n/**]
   tech: aprovado pelo Google em 2026-11-16 (versão 1.0.1+6, Brasil). applicationId novo, app Android novo no Firebase com SHA-1/SHA-256, google-services.json e firebase_options (bloco android) atualizados, AAB 1.0.1+5. Feito em 2026-11-10: app criado na Novo Consultoria (id 4974213702572799963), AAB em rascunho de produção, declarações (privacidade, anúncios, ID de publicidade, saúde, financeiro, governo), segurança dos dados em rascunho, ficha pt-BR com textos, ícone, gráfico (docs/store_assets/feature_graphic_1024x500.png) e 4 capturas. Falta: detalhes do login (conta teste), classificação IARC, público-alvo, enviar segurança dos dados, tablet se exigido, enviar para revisão; SHA do Play App Signing no Firebase e produto remover_anuncios já feitos em 2026-11-10
 
 ## decisions
+- 2026-12-02: App Store sem a China continental (174 países); estava disponível por engano. Perguntas novas de classificação etária (localização, encontros) e declarações da China (avaliação de segurança, conteúdo de IA) respondidas com "Não" no App Store Connect.
 - 2026-12-02: lançamento global em 3 etapas: (1) correções de exclusão de conta e edge-to-edge, (2) unidade mmol/L opcional (armazenamento segue em mg/dL inteiro, padrão mg/dL), (3) tradução pt/en/es com gen-l10n; China fica fora (Firebase/AdMob/login Google bloqueados). Países e fichas nas lojas só com aprovação a cada passo.
 - 2026-11-16: Android passa a usar o app AdMob ~3491152786 (já vinculado ao Play) em vez do ~8654114705, que não pode receber o pacote novo; exige novo build (1.0.1+7).
 - 2026-10-16: intersticial só ao exportar PDF (antes do compartilhamento, cooldown de 3 min) — não após salvar medição, que é a ação central e frequente.
