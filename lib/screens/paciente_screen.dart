@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import '../l10n/l10n.dart';
 import '../models/paciente.dart';
 import '../services/analytics_service.dart';
 import '../services/foto_perfil_service.dart';
@@ -74,11 +75,11 @@ class _PacienteScreenState extends State<PacienteScreen> {
       ));
       if (mounted) {
         AnalyticsService.logPerfilSalvo();
-        _snack('Dados salvos!');
+        _snack(context.t.dadosSalvos);
         Navigator.pop(context);
       }
     } catch (e) {
-      if (mounted) _snack('Erro: $e', error: true);
+      if (mounted) _snack(context.t.erroDetalhe('$e'), error: true);
     } finally {
       if (mounted) setState(() => _salvando = false);
     }
@@ -101,7 +102,7 @@ class _PacienteScreenState extends State<PacienteScreen> {
        (hoje.month == _dataNasc!.month && hoje.day < _dataNasc!.day)) {
       idade--;
     }
-    return '$idade ${idade == 1 ? 'ano' : 'anos'}';
+    return context.t.idadeAnos(idade);
   }
 
   @override
@@ -109,7 +110,7 @@ class _PacienteScreenState extends State<PacienteScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _kHeader,
-        title: const Text('Dados do Paciente'),
+        title: Text(context.t.maisPaciente),
       ),
       body: _carregando
           ? const Center(child: CircularProgressIndicator())
@@ -128,16 +129,16 @@ class _PacienteScreenState extends State<PacienteScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _campo('Nome completo', _nomeCtrl,
+                            _campo(context.t.nomeCompleto, _nomeCtrl,
                                 Icons.person_outline, TextInputType.name,
-                                validator: (v) => v == null || v.isEmpty ? 'Informe o nome' : null),
+                                validator: (v) => v == null || v.isEmpty ? context.t.informeNome : null),
                             const SizedBox(height: 16),
-                            _campo('Peso (kg)', _pesoCtrl,
+                            _campo(context.t.pesoKg, _pesoCtrl,
                                 Icons.monitor_weight_outlined,
                                 const TextInputType.numberWithOptions(decimal: true),
                                 validator: (v) {
                                   if (v == null || v.isEmpty) return null;
-                                  if (double.tryParse(v.replaceAll(',', '.')) == null) return 'Peso inválido';
+                                  if (double.tryParse(v.replaceAll(',', '.')) == null) return context.t.pesoInvalido;
                                   return null;
                                 }),
                             const SizedBox(height: 16),
@@ -148,7 +149,7 @@ class _PacienteScreenState extends State<PacienteScreen> {
                                 Icon(Icons.cake_outlined, size: 16,
                                     color: Colors.grey.shade400),
                                 const SizedBox(width: 8),
-                                Text('Idade: $_idadeTexto',
+                                Text(context.t.idadeValor(_idadeTexto),
                                     style: GoogleFonts.nunitoSans(
                                         fontSize: 14, color: const Color(0xFF64748B))),
                               ]),
@@ -167,7 +168,7 @@ class _PacienteScreenState extends State<PacienteScreen> {
                           ? const SizedBox(width: 22, height: 22,
                               child: CircularProgressIndicator(
                                   color: Colors.white, strokeWidth: 2.5))
-                          : const Text('Salvar'),
+                          : Text(context.t.salvar),
                     ),
                   ),
                 ],
@@ -187,8 +188,7 @@ class _PacienteScreenState extends State<PacienteScreen> {
       await FileImage(salva).evict(); // mesmo caminho: descarta a imagem em cache
       if (mounted) setState(() => _foto = salva);
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Não foi possível usar a câmera ou a galeria.')));
+      messenger.showSnackBar(SnackBar(content: Text(L10n.atual.erroCamera)));
     }
   }
 
@@ -206,7 +206,7 @@ class _PacienteScreenState extends State<PacienteScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Escolher da galeria'),
+            title: Text(context.t.escolherGaleria),
             onTap: () {
               Navigator.pop(ctx);
               _escolherFoto(ImageSource.gallery);
@@ -214,7 +214,7 @@ class _PacienteScreenState extends State<PacienteScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Tirar foto'),
+            title: Text(context.t.tirarFoto),
             onTap: () {
               Navigator.pop(ctx);
               _escolherFoto(ImageSource.camera);
@@ -223,8 +223,8 @@ class _PacienteScreenState extends State<PacienteScreen> {
           if (_foto != null)
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
-              title: const Text('Remover foto',
-                  style: TextStyle(color: Color(0xFFEF4444))),
+              title: Text(context.t.removerFoto,
+                  style: const TextStyle(color: Color(0xFFEF4444))),
               onTap: () {
                 Navigator.pop(ctx);
                 _removerFoto();
@@ -240,7 +240,7 @@ class _PacienteScreenState extends State<PacienteScreen> {
       onTap: _menuFoto,
       child: Semantics(
         button: true,
-        label: 'Alterar foto do paciente',
+        label: context.t.alterarFoto,
         child: Stack(children: [
           _avatarImagem(),
           Positioned(
@@ -301,8 +301,8 @@ class _PacienteScreenState extends State<PacienteScreen> {
 
   Widget _campoData(BuildContext context) {
     final texto = _dataNasc != null
-        ? DateFormat('dd/MM/yyyy').format(_dataNasc!)
-        : 'Data de nascimento';
+        ? DateFormat.yMd().format(_dataNasc!)
+        : context.t.dataNascimento;
 
     return Material(
       color: const Color(0xFFF8FAFC),
@@ -315,7 +315,6 @@ class _PacienteScreenState extends State<PacienteScreen> {
             initialDate: _dataNasc ?? DateTime(1990),
             firstDate: DateTime(1900),
             lastDate: DateTime.now(),
-            locale: const Locale('pt', 'BR'),
           );
           if (d != null) setState(() => _dataNasc = d);
         },

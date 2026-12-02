@@ -2,9 +2,11 @@ import 'dart:typed_data';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import '../l10n/l10n.dart';
 import '../models/paciente.dart';
 import '../models/registro_glicemia.dart';
 import '../widgets/fonte_faixas.dart';
+import 'unidade_service.dart';
 
 class PdfService {
   // ── Cores ─────────────────────────────────────────────────────────────────
@@ -28,9 +30,12 @@ class PdfService {
   static final _vermelhoClaro = PdfColor.fromHex('#FEF2F2');
   static final _vermelhoBorda = PdfColor.fromHex('#FECACA');
 
-  static final _fmtData  = DateFormat('dd/MM/yyyy');
-  static final _fmtHora  = DateFormat('HH:mm');
-  static final _fmtTs    = DateFormat("dd/MM/yyyy 'às' HH:mm");
+  // Getters: o formato segue o idioma atual (Intl.defaultLocale).
+  static DateFormat get _fmtData => DateFormat.yMd();
+  static DateFormat get _fmtHora => DateFormat.Hm();
+  static DateFormat get _fmtTs   => DateFormat.yMd().add_Hm();
+  static AppLocalizations get _t => L10n.atual;
+  static String get _u => UnidadeService.sufixo;
 
   // ── API pública ───────────────────────────────────────────────────────────
 
@@ -41,13 +46,13 @@ class PdfService {
     required DateTime fim,
   }) async {
     final doc = pw.Document(
-      title: 'Relatório de Glicemia',
-      author: 'Minha Glicemia',
+      title: _t.pdfTitulo,
+      author: _t.appTitle,
     );
 
     final bold    = pw.Font.helveticaBold();
     final regular = pw.Font.helvetica();
-    final periodo = '${_fmtData.format(inicio)} – ${_fmtData.format(fim)}';
+    final periodo = '${_fmtData.format(inicio)} - ${_fmtData.format(fim)}';
     final gerado  = _fmtTs.format(DateTime.now());
 
     // Página 1 — Resumo
@@ -63,7 +68,7 @@ class PdfService {
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(28, 16, 28, 24),
         header: (ctx) => _headerHistorico(periodo, ctx.pageNumber, bold, regular),
-        footer: (ctx) => _rodape(ctx.pageNumber + 1, regular),
+        footer: (ctx) => _rodape(ctx.pageNumber, regular),
         build: (_)   => [_tabelaHistorico(registros, bold, regular)],
       ));
     }
@@ -98,19 +103,19 @@ class PdfService {
                 ],
                 if (stats == null)
                   pw.Center(
-                    child: pw.Text('Nenhuma medição no período.',
+                    child: pw.Text(_t.pdfNenhumaMedicao,
                       style: pw.TextStyle(font: regular, fontSize: 12, color: _cinza)),
                   )
                 else ...[
-                  _tituloSecao('Resumo Geral', bold),
+                  _tituloSecao(_t.resumoGeral, bold),
                   pw.SizedBox(height: 10),
                   _secaoResumo(stats, bold, regular),
                   pw.SizedBox(height: 18),
-                  _tituloSecao('Distribuição por Nível', bold),
+                  _tituloSecao(_t.distribuicaoNivel, bold),
                   pw.SizedBox(height: 10),
                   _secaoDistribuicao(stats, bold, regular),
                   pw.SizedBox(height: 18),
-                  _tituloSecao('Média por Refeição', bold),
+                  _tituloSecao(_t.mediaPorRefeicao, bold),
                   pw.SizedBox(height: 10),
                   _secaoRefeicoes(stats, bold, regular),
                 ],
@@ -135,17 +140,17 @@ class PdfService {
         crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
           pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text('Minha Glicemia',
+            pw.Text(_t.appTitle,
               style: pw.TextStyle(font: bold, fontSize: 20, color: PdfColors.white)),
             pw.SizedBox(height: 3),
-            pw.Text('Relatório de Glicemia',
+            pw.Text(_t.pdfTitulo,
               style: pw.TextStyle(font: regular, fontSize: 11, color: _azulClaro)),
           ]),
           pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
-            pw.Text('Período: $periodo',
+            pw.Text(_t.pdfPeriodo(periodo),
               style: pw.TextStyle(font: bold, fontSize: 10, color: PdfColors.white)),
             pw.SizedBox(height: 3),
-            pw.Text('Gerado em: $gerado',
+            pw.Text(_t.pdfGeradoEm(gerado),
               style: pw.TextStyle(font: regular, fontSize: 9, color: _azulClaro)),
           ]),
         ],
@@ -174,10 +179,10 @@ class PdfService {
               ),
             ),
             pw.SizedBox(width: 8),
-            pw.Text('Histórico de Medições',
+            pw.Text(_t.pdfHistorico,
               style: pw.TextStyle(font: bold, fontSize: 13, color: _texto)),
           ]),
-          pw.Text('Período: $periodo',
+          pw.Text(_t.pdfPeriodo(periodo),
             style: pw.TextStyle(font: regular, fontSize: 9, color: _cinza)),
         ],
       ),
@@ -195,9 +200,9 @@ class PdfService {
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text('Minha Glicemia — Relatório de Glicemia',
+          pw.Text('${_t.appTitle} - ${_t.pdfTitulo}',
             style: pw.TextStyle(font: regular, fontSize: 8, color: _cinza)),
-          pw.Text('Página $pagina',
+          pw.Text(_t.pdfPagina(pagina),
             style: pw.TextStyle(font: regular, fontSize: 8, color: _cinza)),
         ],
       ),
@@ -209,8 +214,8 @@ class PdfService {
   static pw.Widget _cardPaciente(Paciente p, pw.Font bold, pw.Font regular) {
     final partes = [
       p.nome,
-      if (p.idade != null) 'Idade: ${p.idade} anos',
-      if (p.peso != null) 'Peso: ${p.peso!.toStringAsFixed(1)} kg',
+      if (p.idade != null) _t.pdfIdade(_t.idadeAnos(p.idade!)),
+      if (p.peso != null) _t.pdfPeso(NumberFormat('0.0').format(p.peso)),
     ];
     return pw.Container(
       padding: const pw.EdgeInsets.all(12),
@@ -220,9 +225,9 @@ class PdfService {
         border: pw.Border.all(color: PdfColor.fromHex('#BFDBFE'), width: 0.5),
       ),
       child: pw.Row(children: [
-        pw.Text('Paciente:  ',
+        pw.Text('${_t.pdfPaciente}  ',
           style: pw.TextStyle(font: regular, fontSize: 10, color: _cinza)),
-        pw.Text(partes.join('  •  '),
+        pw.Text(partes.join('  ·  '),
           style: pw.TextStyle(font: bold, fontSize: 10, color: _texto)),
       ]),
     );
@@ -252,14 +257,14 @@ class PdfService {
       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
         pw.Row(children: [
-          pw.Expanded(child: _statBox('Média',  s.media.round(), bold, regular)),
+          pw.Expanded(child: _statBox(_t.media, s.media.round(), bold, regular)),
           pw.SizedBox(width: 10),
-          pw.Expanded(child: _statBox('Menor',  s.menor, bold, regular)),
+          pw.Expanded(child: _statBox(_t.menor, s.menor, bold, regular)),
           pw.SizedBox(width: 10),
-          pw.Expanded(child: _statBox('Maior',  s.maior, bold, regular)),
+          pw.Expanded(child: _statBox(_t.maior, s.maior, bold, regular)),
         ]),
         pw.SizedBox(height: 8),
-        pw.Text('Total de medições no período: ${s.total}',
+        pw.Text(_t.pdfTotalMedicoes(s.total),
           style: pw.TextStyle(font: regular, fontSize: 10, color: _cinza)),
       ],
     );
@@ -281,9 +286,9 @@ class PdfService {
           pw.Text(label,
             style: pw.TextStyle(font: regular, fontSize: 9, color: _cinza)),
           pw.SizedBox(height: 5),
-          pw.Text('$valor',
+          pw.Text(UnidadeService.numero(valor),
             style: pw.TextStyle(font: bold, fontSize: 24, color: cor)),
-          pw.Text('mg/dL',
+          pw.Text(_u,
             style: pw.TextStyle(font: regular, fontSize: 8, color: _cinza)),
           pw.SizedBox(height: 5),
           pw.Container(
@@ -304,15 +309,15 @@ class PdfService {
 
   static pw.Widget _secaoDistribuicao(_Stats s, pw.Font bold, pw.Font regular) {
     return pw.Column(children: [
-      _barraNivel('Normal  (< 140)',      s.normal,    s.total, _verde,   _verdeClaro,   bold, regular),
+      _barraNivel('${_t.nivelNormal}  (${_t.faixaNormal(UnidadeService.limiteAlto)} $_u)', s.normal,    s.total, _verde,   _verdeClaro,   bold, regular),
       pw.SizedBox(height: 8),
-      _barraNivel('Alto  (140–199)',       s.alto,      s.total, _laranja, _laranjaClaro, bold, regular),
+      _barraNivel('${_t.nivelAlto}  (${_t.faixaAlto(UnidadeService.limiteAlto, UnidadeService.fimAlto).replaceAll('–', '-')} $_u)', s.alto,      s.total, _laranja, _laranjaClaro, bold, regular),
       pw.SizedBox(height: 8),
-      _barraNivel('Muito Alto  (200 ou mais)',   s.muitoAlto, s.total, _vermelho, _vermelhoClaro, bold, regular),
+      _barraNivel('${_t.nivelMuitoAlto}  (${_t.pdfFaixaMuitoAlto('${UnidadeService.limiteMuitoAlto} $_u')})', s.muitoAlto, s.total, _vermelho, _vermelhoClaro, bold, regular),
       pw.SizedBox(height: 8),
       pw.Align(
         alignment: pw.Alignment.centerLeft,
-        child: pw.Text('Fonte: $fonteFaixasTitulo, Tabela 1 — $fonteFaixasUrl. $fonteFaixasAviso',
+        child: pw.Text('${_t.fonte}: ${_t.fonteFaixasTitulo.replaceAll('—', '-')}, ${_t.tabela1} - $fonteFaixasUrl. ${_t.fonteFaixasAviso}',
           style: pw.TextStyle(font: regular, fontSize: 7, color: _cinza)),
       ),
     ]);
@@ -334,7 +339,7 @@ class PdfService {
           children: [
             pw.Text(label,
               style: pw.TextStyle(font: regular, fontSize: 10, color: _texto)),
-            pw.Text('$count  •  ${(pct * 100).round()}%',
+            pw.Text('$count  ·  ${(pct * 100).round()}%',
               style: pw.TextStyle(font: bold, fontSize: 10, color: cor)),
           ],
         ),
@@ -367,9 +372,9 @@ class PdfService {
         pw.TableRow(
           decoration: pw.BoxDecoration(color: _azulEscuro),
           children: [
-            _celulaHeader('Refeição', bold),
-            _celulaHeader('Média', bold),
-            _celulaHeader('Nível', bold),
+            _celulaHeader(_t.refeicao, bold),
+            _celulaHeader(_t.media, bold),
+            _celulaHeader(_t.pdfNivel, bold),
           ],
         ),
         for (int i = 0; i < entradas.length; i++)
@@ -379,7 +384,7 @@ class PdfService {
             ),
             children: [
               _celulaTexto(entradas[i].key, regular),
-              _celulaTexto('${entradas[i].value.round()} mg/dL', bold),
+              _celulaTexto(UnidadeService.comUnidade(entradas[i].value), bold),
               _celulaNivel(_nivelDe(entradas[i].value.round()), bold),
             ],
           ),
@@ -395,7 +400,7 @@ class PdfService {
       border: pw.TableBorder.all(color: _cinzaBorda, width: 0.5),
       columnWidths: const {
         0: pw.FixedColumnWidth(68),
-        1: pw.FixedColumnWidth(36),
+        1: pw.FixedColumnWidth(44),
         2: pw.FlexColumnWidth(3),
         3: pw.FixedColumnWidth(72),
         4: pw.FixedColumnWidth(66),
@@ -404,11 +409,11 @@ class PdfService {
         pw.TableRow(
           decoration: pw.BoxDecoration(color: _azulEscuro),
           children: [
-            _celulaHeader('Data',     bold),
-            _celulaHeader('Hora',     bold),
-            _celulaHeader('Refeição', bold),
-            _celulaHeader('Valor',    bold),
-            _celulaHeader('Nível',    bold),
+            _celulaHeader(_t.pdfData,  bold),
+            _celulaHeader(_t.pdfHora,  bold),
+            _celulaHeader(_t.refeicao, bold),
+            _celulaHeader(_t.pdfValor, bold),
+            _celulaHeader(_t.pdfNivel, bold),
           ],
         ),
         for (int i = 0; i < registros.length; i++)
@@ -446,7 +451,7 @@ class PdfService {
     final (cor, _, _) = _coresNivel(nivel);
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      child: pw.Text('$valor mg/dL',
+      child: pw.Text(UnidadeService.comUnidade(valor),
         style: pw.TextStyle(font: bold, fontSize: 9, color: cor)),
     );
   }
@@ -476,9 +481,9 @@ class PdfService {
   }
 
   static String _labelNivel(NivelGlicemia n) => switch (n) {
-    NivelGlicemia.normal    => 'Normal',
-    NivelGlicemia.alto      => 'Alto',
-    NivelGlicemia.muitoAlto => 'Muito Alto',
+    NivelGlicemia.normal    => _t.nivelNormal,
+    NivelGlicemia.alto      => _t.nivelAlto,
+    NivelGlicemia.muitoAlto => _t.nivelMuitoAlto,
   };
 
   static (PdfColor, PdfColor, PdfColor) _coresNivel(NivelGlicemia n) => switch (n) {

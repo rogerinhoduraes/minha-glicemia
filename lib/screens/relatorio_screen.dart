@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
+import '../l10n/l10n.dart';
 import '../models/registro_glicemia.dart';
 import '../services/ads_service.dart';
 import '../services/analytics_service.dart';
 import '../services/glicemia_service.dart';
 import '../services/pdf_service.dart';
+import '../services/unidade_service.dart';
 import '../widgets/fonte_faixas.dart';
 
 const _kPrimary = Color(0xFF2563EB);
@@ -68,7 +70,6 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
       initialDate: ehInicio ? _inicio : _fim,
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
-      locale: const Locale('pt', 'BR'),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -104,7 +105,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('Não foi possível gerar o PDF.'),
+          content: Text(context.t.erroPdf),
           backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -119,10 +120,11 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
 
   @override
   Widget build(BuildContext context) {
+    UnidadeService.observar(context);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _kHeader,
-        title: const Text('Relatório'),
+        title: Text(context.t.tabRelatorio),
         actions: [
           if (_exportando)
             const Padding(
@@ -134,7 +136,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
             )
           else
             IconButton(
-              tooltip: 'Exportar PDF',
+              tooltip: context.t.exportarPdf,
               icon: const Icon(Icons.picture_as_pdf_outlined, color: Colors.white),
               onPressed: (_registros != null && _registros!.isNotEmpty) ? _exportarPdf : null,
             ),
@@ -163,7 +165,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: _DataChip(
-            prefixo: 'De',
+            prefixo: context.t.de,
             data: _inicio,
             onTap: () => _selecionarData(ehInicio: true),
           ),
@@ -174,7 +176,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
         ),
         Expanded(
           child: _DataChip(
-            prefixo: 'Até',
+            prefixo: context.t.ate,
             data: _fim,
             onTap: () => _selecionarData(ehInicio: false),
           ),
@@ -197,13 +199,13 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
             children: [
               const Icon(Icons.cloud_off_outlined, size: 36, color: Color(0xFF9B9590)),
               const SizedBox(height: 12),
-              Text('Não foi possível carregar os dados.',
+              Text(context.t.erroDados,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.nunitoSans(fontSize: 14, color: const Color(0xFF6B6860))),
               const SizedBox(height: 16),
               FilledButton.tonal(
                 onPressed: _carregar,
-                child: const Text('Tentar novamente'),
+                child: Text(context.t.tentarNovamente),
               ),
             ],
           ),
@@ -218,7 +220,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
           children: [
             Icon(Icons.bar_chart_outlined, size: 56, color: Colors.grey.shade300),
             const SizedBox(height: 12),
-            Text('Nenhuma medição no período selecionado.',
+            Text(context.t.nenhumaMedicaoPeriodo,
               style: GoogleFonts.nunitoSans(
                   fontSize: 15, color: const Color(0xFF94A3B8)),
               textAlign: TextAlign.center),
@@ -250,35 +252,38 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
   // ── Seções de estatísticas ────────────────────────────────────────────────
 
   Widget _secaoPeriodo(_Estatisticas s) {
-    final fmt = DateFormat('dd/MM/yyyy');
+    final fmt = DateFormat.yMd();
+    final t = context.t;
     return _Card(
-      titulo: 'Período analisado',
+      titulo: t.periodoAnalisado,
       icone: Icons.date_range_outlined,
       children: [
         Row(children: [
-          _PillInfo(label: 'Início', valor: fmt.format(_registros!.first.dataHora)),
+          _PillInfo(label: t.inicio, valor: fmt.format(_registros!.first.dataHora)),
           const SizedBox(width: 10),
-          _PillInfo(label: 'Fim',    valor: fmt.format(_registros!.last.dataHora)),
+          _PillInfo(label: t.fim,    valor: fmt.format(_registros!.last.dataHora)),
           const SizedBox(width: 10),
-          _PillInfo(label: 'Total',  valor: '${s.total} ${s.total == 1 ? 'medição' : 'medições'}'),
+          _PillInfo(label: t.total,  valor: t.medicoes(s.total)),
         ]),
       ],
     );
   }
 
   Widget _secaoResumo(_Estatisticas s) {
+    final t = context.t;
+    final u = UnidadeService.sufixo;
     return _Card(
-      titulo: 'Resumo geral',
+      titulo: t.resumoGeral,
       icone: Icons.summarize_outlined,
       children: [
         Row(children: [
-          _StatBox(label: 'Média', valor: '${s.media.round()}', unidade: 'mg/dL',
+          _StatBox(label: t.media, valor: UnidadeService.numero(s.media), unidade: u,
               cor: _corNivel(_nivelDe(s.media.round()))),
           const SizedBox(width: 10),
-          _StatBox(label: 'Menor', valor: '${s.menor}', unidade: 'mg/dL',
+          _StatBox(label: t.menor, valor: UnidadeService.numero(s.menor), unidade: u,
               cor: _corNivel(_nivelDe(s.menor))),
           const SizedBox(width: 10),
-          _StatBox(label: 'Maior', valor: '${s.maior}', unidade: 'mg/dL',
+          _StatBox(label: t.maior, valor: UnidadeService.numero(s.maior), unidade: u,
               cor: _corNivel(_nivelDe(s.maior))),
         ]),
       ],
@@ -286,17 +291,18 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
   }
 
   Widget _secaoDistribuicao(_Estatisticas s) {
+    final t = context.t;
     return _Card(
-      titulo: 'Distribuição por nível',
+      titulo: t.distribuicaoNivel,
       icone: Icons.pie_chart_outline,
       children: [
-        _BarraNivel(label: 'Normal  (< 140)', count: s.normal,    total: s.total,
+        _BarraNivel(label: '${t.nivelNormal}  (${t.faixaNormal(UnidadeService.limiteAlto)})', count: s.normal,    total: s.total,
             cor: const Color(0xFF059669), fundo: const Color(0xFFECFDF5)),
         const SizedBox(height: 10),
-        _BarraNivel(label: 'Alto  (140–199)',  count: s.alto,      total: s.total,
+        _BarraNivel(label: '${t.nivelAlto}  (${t.faixaAlto(UnidadeService.limiteAlto, UnidadeService.fimAlto)})', count: s.alto,      total: s.total,
             cor: const Color(0xFFD97706), fundo: const Color(0xFFFFFBEB)),
         const SizedBox(height: 10),
-        _BarraNivel(label: 'Muito alto  (≥ 200)', count: s.muitoAlto, total: s.total,
+        _BarraNivel(label: '${t.nivelMuitoAlto}  (${t.faixaMuitoAlto(UnidadeService.limiteMuitoAlto)})', count: s.muitoAlto, total: s.total,
             cor: const Color(0xFFDC2626), fundo: const Color(0xFFFEF2F2)),
         const SizedBox(height: 4),
         const Align(alignment: Alignment.centerLeft, child: FonteFaixasLink()),
@@ -305,20 +311,24 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
   }
 
   Widget _secaoGrafico() {
+    final t = context.t;
     return _Card(
-      titulo: 'Evolução das medições',
+      titulo: t.evolucao,
       icone: Icons.show_chart_outlined,
       children: [
         _GraficoGlicemia(registros: _registros!),
         const SizedBox(height: 10),
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 14,
+          runSpacing: 4,
           children: [
-            _LegendaItem(cor: Color(0xFF059669), label: 'Normal < 140'),
-            SizedBox(width: 14),
-            _LegendaItem(cor: Color(0xFFD97706), label: 'Alto 140–199'),
-            SizedBox(width: 14),
-            _LegendaItem(cor: Color(0xFFDC2626), label: 'Muito alto ≥ 200'),
+            _LegendaItem(cor: const Color(0xFF059669),
+                label: '${t.nivelNormal} ${t.faixaNormal(UnidadeService.limiteAlto)}'),
+            _LegendaItem(cor: const Color(0xFFD97706),
+                label: '${t.nivelAlto} ${t.faixaAlto(UnidadeService.limiteAlto, UnidadeService.fimAlto)}'),
+            _LegendaItem(cor: const Color(0xFFDC2626),
+                label: '${t.nivelMuitoAlto} ${t.faixaMuitoAlto(UnidadeService.limiteMuitoAlto)}'),
           ],
         ),
       ],
@@ -331,7 +341,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
       ..sort((a, b) => a.value.compareTo(b.value));
 
     return _Card(
-      titulo: 'Média por refeição',
+      titulo: context.t.mediaPorRefeicao,
       icone: Icons.restaurant_menu_outlined,
       children: [
         for (final e in entradas) ...[
@@ -424,7 +434,7 @@ class _DataChip extends StatelessWidget {
                 fontSize: 13, fontWeight: FontWeight.w700,
                 color: const Color(0xFF94A3B8))),
           Expanded(
-            child: Text(DateFormat('dd/MM/yy').format(data),
+            child: Text(DateFormat.yMd().format(data),
               style: GoogleFonts.nunitoSans(
                   fontSize: 13, fontWeight: FontWeight.w800,
                   color: const Color(0xFF0F172A))),
@@ -604,7 +614,7 @@ class _GraficoGlicemia extends StatelessWidget {
     double yPct(double v) => 1.0 - (v - yMin) / (yMax - yMin);
     final labelStyle = GoogleFonts.nunitoSans(
         fontSize: 11, fontWeight: FontWeight.w600, color: _kGray);
-    final fmt = DateFormat('dd/MM');
+    final fmt = DateFormat.Md();
 
     return SizedBox(
       height: _chartH + 30,
@@ -622,7 +632,7 @@ class _GraficoGlicemia extends StatelessWidget {
                     Positioned(
                       top: 8 + yPct(v.toDouble()) * _chartH - 7,
                       right: 4,
-                      child: Text('$v', style: labelStyle),
+                      child: Text(UnidadeService.numero(v), style: labelStyle),
                     ),
               ],
             ),
@@ -784,7 +794,7 @@ class _LinhaRefeicao extends StatelessWidget {
           color: _cor.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text('${media.round()} mg/dL',
+        child: Text(UnidadeService.comUnidade(media),
           style: GoogleFonts.nunitoSans(
               fontSize: 13, fontWeight: FontWeight.w800, color: _cor)),
       ),

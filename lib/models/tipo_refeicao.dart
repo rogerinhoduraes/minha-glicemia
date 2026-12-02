@@ -6,6 +6,8 @@ class TipoRefeicao {
   final int ordem;
   final String? horario;       // "HH:mm", ex: "07:00"
   final bool lembreteAtivo;
+  /// Identifica uma refeição padrão independente do idioma do nome (null nas criadas pelo usuário).
+  final String? chave;
 
   TipoRefeicao({
     this.id,
@@ -13,6 +15,7 @@ class TipoRefeicao {
     required this.ordem,
     this.horario,
     this.lembreteAtivo = false,
+    this.chave,
   });
 
   Map<String, dynamic> toMap() => {
@@ -30,6 +33,7 @@ class TipoRefeicao {
       ordem: (m['ordem'] as num?)?.toInt() ?? 0,
       horario: m['horario'] as String?,
       lembreteAtivo: m['lembreteAtivo'] as bool? ?? false,
+      chave: m['chave'] as String?,
     );
   }
 
@@ -45,6 +49,7 @@ class TipoRefeicao {
         ordem: ordem ?? this.ordem,
         horario: horario == _sentinel ? this.horario : horario as String?,
         lembreteAtivo: lembreteAtivo ?? this.lembreteAtivo,
+        chave: chave,
       );
 }
 

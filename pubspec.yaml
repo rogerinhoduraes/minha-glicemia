@@ -47,6 +47,7 @@ dependencies:
   in_app_purchase_storekit: ^0.4.13+3
   image_picker: ^1.2.4
   path_provider: ^2.1.6
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:
@@ -80,6 +81,7 @@ flutter_native_splash:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/
 

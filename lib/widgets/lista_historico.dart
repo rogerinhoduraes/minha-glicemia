@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import '../l10n/l10n.dart';
 import '../models/registro_glicemia.dart';
 import '../services/analytics_service.dart';
 import '../services/glicemia_service.dart';
+import '../services/unidade_service.dart';
 import 'fonte_faixas.dart';
 
 class ListaHistorico extends StatelessWidget {
@@ -24,26 +26,22 @@ class ListaHistorico extends StatelessWidget {
     NivelGlicemia.muitoAlto => const Color(0xFFFEF2F2),
   };
 
-  static String nivelLabel(NivelGlicemia n) => switch (n) {
-    NivelGlicemia.normal    => 'Normal',
-    NivelGlicemia.alto      => 'Alto',
-    NivelGlicemia.muitoAlto => 'Muito alto',
-  };
+  static String nivelLabel(NivelGlicemia n) => L10n.nivel(n);
 
   Future<void> _deletar(BuildContext context, RegistroGlicemia r) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Apagar registro?',
+        title: Text(context.t.apagarRegistro,
             style: GoogleFonts.nunitoSans(fontWeight: FontWeight.w800)),
-        content: Text('${r.refeicao} — ${r.valor} mg/dL'),
+        content: Text('${r.refeicao} — ${UnidadeService.comUnidade(r.valor)}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(context.t.cancelar)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
-            child: const Text('Apagar'),
+            child: Text(context.t.apagar),
           ),
         ],
       ),
@@ -56,6 +54,7 @@ class ListaHistorico extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    UnidadeService.observar(context);
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
@@ -64,7 +63,7 @@ class ListaHistorico extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 2),
             child: Row(children: [
-              Text('Histórico',
+              Text(context.t.historico,
                 style: GoogleFonts.nunitoSans(
                   fontSize: 16, fontWeight: FontWeight.w800,
                   color: const Color(0xFF1A1917))),
@@ -89,7 +88,7 @@ class ListaHistorico extends StatelessWidget {
                           const Icon(Icons.cloud_off_outlined,
                               size: 36, color: Color(0xFF9B9590)),
                           const SizedBox(height: 12),
-                          Text('Não foi possível carregar o histórico.',
+                          Text(context.t.erroHistorico,
                               textAlign: TextAlign.center,
                               style: GoogleFonts.nunitoSans(
                                   fontSize: 14, color: const Color(0xFF6B6860))),
@@ -109,7 +108,7 @@ class ListaHistorico extends StatelessWidget {
                           Icon(Icons.monitor_heart_outlined,
                               size: 48, color: Colors.grey.shade300),
                           const SizedBox(height: 12),
-                          Text('Nenhuma medição ainda',
+                          Text(context.t.nenhumaMedicao,
                             style: GoogleFonts.nunitoSans(
                               fontSize: 15, color: const Color(0xFF94A3B8))),
                         ],
@@ -153,8 +152,8 @@ class _ItemRegistro extends StatelessWidget {
     final cor  = ListaHistorico.nivelCor(r.nivel);
     final fundo = ListaHistorico.nivelFundo(r.nivel);
     final label = ListaHistorico.nivelLabel(r.nivel);
-    final hora  = DateFormat('HH:mm').format(r.dataHora);
-    final data  = DateFormat('dd/MM').format(r.dataHora);
+    final hora  = DateFormat.Hm().format(r.dataHora);
+    final data  = DateFormat.Md().format(r.dataHora);
 
     return Container(
       decoration: BoxDecoration(
@@ -198,7 +197,7 @@ class _ItemRegistro extends StatelessWidget {
                 ],
               ),
             ),
-            Text('${r.valor}',
+            Text(UnidadeService.numero(r.valor),
               style: GoogleFonts.nunitoSans(
                 fontSize: 36, fontWeight: FontWeight.w900, color: cor)),
             const SizedBox(width: 4),

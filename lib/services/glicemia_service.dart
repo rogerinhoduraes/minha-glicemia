@@ -98,31 +98,43 @@ class GlicemiaService {
     return batch.commit();
   }
 
+  /// Refeições padrão: (chave, nome em português, horário).
   static const _refeicoesDefault = [
-    ('Em jejum', '07:00'),
-    ('2h após jejum', '09:00'),
-    ('Almoço', '12:00'),
-    ('2h após Almoço', '14:00'),
-    ('Café da Tarde', '16:00'),
-    ('Jantar', '19:00'),
+    ('jejum', 'Em jejum', '07:00'),
+    ('pos_jejum', '2h após jejum', '09:00'),
+    ('almoco', 'Almoço', '12:00'),
+    ('pos_almoco', '2h após Almoço', '14:00'),
+    ('cafe_tarde', 'Café da Tarde', '16:00'),
+    ('jantar', 'Jantar', '19:00'),
   ];
 
-  /// Refeições criadas no primeiro acesso; não podem ser removidas.
-  static final nomesPadrao = {for (final (nome, _) in _refeicoesDefault) nome};
+  static final _nomesPt = {for (final (_, nome, _) in _refeicoesDefault) nome};
+
+  /// Refeições padrão não podem ser removidas. As antigas não têm `chave`
+  /// e são reconhecidas pelo nome em português.
+  static bool ehPadrao(TipoRefeicao r) => r.chave != null || _nomesPt.contains(r.nome);
 
   /// Cria as refeições padrão que faltarem (todas no primeiro acesso),
-  /// no fim da lista e na ordem padrão.
-  Future<void> garantirRefeicoesIniciais() async {
+  /// no fim da lista e na ordem padrão. [nomes] traz o nome no idioma do
+  /// aparelho para cada chave; sem ele, usa o português.
+  Future<void> garantirRefeicoesIniciais({Map<String, String> nomes = const {}}) async {
     final snap = await _refeicoesCol.get();
+    final chaves = snap.docs.map((d) => d.data()['chave'] as String?).toSet();
     final existentes = snap.docs.map((d) => d.data()['nome'] as String?).toSet();
     var ordem = snap.docs.fold<int>(
         -1, (m, d) => math.max(m, (d.data()['ordem'] as num?)?.toInt() ?? 0));
     final batch = _db.batch();
     var criou = false;
-    for (final (nome, horario) in _refeicoesDefault) {
-      if (existentes.contains(nome)) continue;
+    for (final (chave, nomePt, horario) in _refeicoesDefault) {
+      final nome = nomes[chave] ?? nomePt;
+      if (chaves.contains(chave) ||
+          existentes.contains(nomePt) ||
+          existentes.contains(nome)) {
+        continue;
+      }
       batch.set(_refeicoesCol.doc(), {
         'nome': nome,
+        'chave': chave,
         'ordem': ++ordem,
         'horario': horario,
         'lembreteAtivo': false,

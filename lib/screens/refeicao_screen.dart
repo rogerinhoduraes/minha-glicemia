@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/l10n.dart';
 import '../models/tipo_refeicao.dart';
 import '../services/analytics_service.dart';
 import '../services/glicemia_service.dart';
@@ -44,17 +45,17 @@ class _RefeicaoScreenState extends State<RefeicaoScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Remover refeição?',
+        title: Text(context.t.removerRefeicao,
             style: GoogleFonts.nunitoSans(fontWeight: FontWeight.w800)),
         content: Text(r.nome),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(context.t.cancelar)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
-            child: const Text('Remover'),
+            child: Text(context.t.remover),
           ),
         ],
       ),
@@ -71,18 +72,18 @@ class _RefeicaoScreenState extends State<RefeicaoScreen> {
       final acao = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Horário — ${r.nome}',
+          title: Text(context.t.horarioDe(r.nome),
               style: GoogleFonts.nunitoSans(fontWeight: FontWeight.w800)),
-          content: Text('Horário atual: ${r.horario}',
+          content: Text(context.t.horarioAtual(r.horario!),
               style: GoogleFonts.nunitoSans()),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, 'remover'),
-              child: const Text('Remover', style: TextStyle(color: Color(0xFFEF4444))),
+              child: Text(context.t.remover, style: const TextStyle(color: Color(0xFFEF4444))),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, 'alterar'),
-              child: const Text('Alterar'),
+              child: Text(context.t.alterar),
             ),
           ],
         ),
@@ -105,7 +106,7 @@ class _RefeicaoScreenState extends State<RefeicaoScreen> {
     final picked = await showTimePicker(
       context: context,
       initialTime: inicial,
-      helpText: 'Horário do lembrete',
+      helpText: context.t.horarioLembrete,
     );
     if (picked == null || !mounted) return;
 
@@ -132,7 +133,7 @@ class _RefeicaoScreenState extends State<RefeicaoScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _kHeader,
-        title: const Text('Tipos de Refeição'),
+        title: Text(context.t.maisRefeicoes),
       ),
       body: StreamBuilder<List<TipoRefeicao>>(
         stream: widget.service.streamRefeicoes(),
@@ -142,7 +143,7 @@ class _RefeicaoScreenState extends State<RefeicaoScreen> {
           }
           if (snap.hasError) {
             return Center(
-                child: Text('Erro: ${snap.error}',
+                child: Text(context.t.erroDetalhe('${snap.error}'),
                     style: const TextStyle(color: Color(0xFFEF4444))));
           }
           final lista = snap.data ?? [];
@@ -157,7 +158,7 @@ class _RefeicaoScreenState extends State<RefeicaoScreen> {
                             Icon(Icons.restaurant_menu_outlined,
                                 size: 48, color: Colors.grey.shade300),
                             const SizedBox(height: 12),
-                            Text('Nenhuma refeição cadastrada',
+                            Text(context.t.nenhumaRefeicao,
                                 style: GoogleFonts.nunitoSans(
                                     fontSize: 15,
                                     color: const Color(0xFF94A3B8))),
@@ -182,7 +183,7 @@ class _RefeicaoScreenState extends State<RefeicaoScreen> {
                             refeicao: r,
                             onEditarHorario: () => _editarHorario(r),
                             onToggleLembrete: () => _toggleLembrete(r),
-                            onDeletar: GlicemiaService.nomesPadrao.contains(r.nome)
+                            onDeletar: GlicemiaService.ehPadrao(r)
                                 ? null
                                 : () => _deletar(r),
                             index: i,
@@ -219,10 +220,10 @@ class _RefeicaoScreenState extends State<RefeicaoScreen> {
             child: TextField(
               controller: _nomeCtrl,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                hintText: 'Nova refeição...',
+              decoration: InputDecoration(
+                hintText: context.t.novaRefeicaoHint,
                 prefixIcon:
-                    Icon(Icons.add_circle_outline, color: _kPrimary),
+                    const Icon(Icons.add_circle_outline, color: _kPrimary),
               ),
               onSubmitted: (_) => _adicionar(atual),
             ),
@@ -313,7 +314,7 @@ class _ItemRefeicao extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  temHorario ? refeicao.horario! : 'Definir horário',
+                  temHorario ? refeicao.horario! : context.t.definirHorario,
                   style: GoogleFonts.nunitoSans(
                     fontSize: 12,
                     fontWeight: temHorario

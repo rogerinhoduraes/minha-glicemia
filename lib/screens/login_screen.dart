@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/l10n.dart';
 import '../services/analytics_service.dart';
 import '../services/auth_service.dart';
 
@@ -64,14 +65,15 @@ class _LoginScreenState extends State<LoginScreen> {
   String _traduzirErro(dynamic e) {
     if (e is! Exception) return e.toString();
     final msg = e.toString();
-    if (msg.contains('user-not-found'))       return 'E-mail não cadastrado.';
-    if (msg.contains('wrong-password'))       return 'Senha incorreta.';
-    if (msg.contains('email-already-in-use')) return 'E-mail já cadastrado. Faça login.';
-    if (msg.contains('weak-password'))        return 'Senha muito fraca (mínimo 6 caracteres).';
-    if (msg.contains('invalid-email'))        return 'E-mail inválido.';
-    if (msg.contains('network-request-failed')) return 'Sem conexão com a internet.';
-    if (msg.contains('too-many-requests'))    return 'Muitas tentativas. Tente mais tarde.';
-    return 'Erro ao autenticar. Tente novamente.';
+    final t = context.t;
+    if (msg.contains('user-not-found'))       return t.erroEmailNaoCadastrado;
+    if (msg.contains('wrong-password'))       return t.erroSenhaIncorreta;
+    if (msg.contains('email-already-in-use')) return t.erroEmailEmUso;
+    if (msg.contains('weak-password'))        return t.erroSenhaFraca;
+    if (msg.contains('invalid-email'))        return t.erroEmailInvalido;
+    if (msg.contains('network-request-failed')) return t.erroSemInternet;
+    if (msg.contains('too-many-requests'))    return t.erroMuitasTentativas;
+    return t.erroAutenticar;
   }
 
   // ── Ações ──────────────────────────────────────────────────────────────────
@@ -100,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final user = await _auth.signInWithGoogle();
       if (user != null) AnalyticsService.logLogin('google');
     } catch (e) {
-      _mostrarErro('Erro ao entrar com Google.');
+      if (mounted) _mostrarErro(context.t.erroGoogle);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -112,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final user = await _auth.signInWithApple();
       if (user != null) AnalyticsService.logLogin('apple');
     } catch (e) {
-      _mostrarErro('Erro ao entrar com Apple.');
+      if (mounted) _mostrarErro(context.t.erroApple);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -121,15 +123,15 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _esqueceuSenha() async {
     final email = _emailCtrl.text.trim();
     if (email.isEmpty) {
-      _mostrarErro('Digite seu e-mail antes de redefinir a senha.');
+      _mostrarErro(context.t.digiteEmailRedefinir);
       return;
     }
     setState(() => _loading = true);
     try {
       await _auth.sendPasswordReset(email);
-      _mostrarSucesso('E-mail de redefinição enviado para $email.');
+      if (mounted) _mostrarSucesso(context.t.emailRedefinicaoEnviado(email));
     } catch (e) {
-      _mostrarErro('Não foi possível enviar o e-mail.');
+      if (mounted) _mostrarErro(context.t.erroEnviarEmail);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -153,13 +155,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16),
                 const Icon(Icons.water_drop_outlined, size: 72, color: _kDark),
                 const SizedBox(height: 14),
-                Text('Minha Glicemia',
+                Text(context.t.appTitle,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.nunitoSans(
                         fontSize: 30, fontWeight: FontWeight.w900,
                         color: _kDark)),
                 const SizedBox(height: 6),
-                Text('Monitore sua glicemia com facilidade',
+                Text(context.t.slogan,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.nunitoSans(
                         fontSize: 14, color: _kMuted)),
@@ -173,8 +175,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   padding: const EdgeInsets.all(4),
                   child: Row(children: [
-                    _Tab('Entrar',       selected: _isLogin,  onTap: () => setState(() => _isLogin = true)),
-                    _Tab('Criar conta',  selected: !_isLogin, onTap: () => setState(() => _isLogin = false)),
+                    _Tab(context.t.entrar,     selected: _isLogin,  onTap: () => setState(() => _isLogin = true)),
+                    _Tab(context.t.criarConta, selected: !_isLogin, onTap: () => setState(() => _isLogin = false)),
                   ]),
                 ),
                 const SizedBox(height: 28),
@@ -182,19 +184,19 @@ class _LoginScreenState extends State<LoginScreen> {
                 // ── Campos ──────────────────────────────────────────────────
                 _Campo(
                   controller: _emailCtrl,
-                  label: 'E-mail',
+                  label: context.t.email,
                   icon: Icons.email_outlined,
                   tipo: TextInputType.emailAddress,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Informe o e-mail';
-                    if (!v.contains('@')) return 'E-mail inválido';
+                    if (v == null || v.trim().isEmpty) return context.t.informeEmail;
+                    if (!v.contains('@')) return context.t.emailInvalido;
                     return null;
                   },
                 ),
                 const SizedBox(height: 14),
                 _Campo(
                   controller: _senhaCtrl,
-                  label: 'Senha',
+                  label: context.t.senha,
                   icon: Icons.lock_outline,
                   obscure: !_senhaVisivel,
                   suffixIcon: IconButton(
@@ -204,8 +206,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () => setState(() => _senhaVisivel = !_senhaVisivel),
                   ),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Informe a senha';
-                    if (!_isLogin && v.length < 6) return 'Mínimo 6 caracteres';
+                    if (v == null || v.isEmpty) return context.t.informeSenha;
+                    if (!_isLogin && v.length < 6) return context.t.minimo6;
                     return null;
                   },
                 ),
@@ -221,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           padding: EdgeInsets.zero,
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                      child: Text('Esqueci minha senha',
+                      child: Text(context.t.esqueciSenha,
                           style: GoogleFonts.nunitoSans(
                               fontSize: 13, color: _kPrimary,
                               fontWeight: FontWeight.w600)),
@@ -236,7 +238,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 else ...[
                   ElevatedButton(
                     onPressed: _submeter,
-                    child: Text(_isLogin ? 'Entrar' : 'Criar conta'),
+                    child: Text(_isLogin ? context.t.entrar : context.t.criarConta),
                   ),
                   const SizedBox(height: 20),
 
@@ -245,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Expanded(child: Divider()),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('ou',
+                      child: Text(context.t.ou,
                           style: GoogleFonts.nunitoSans(
                               fontSize: 13, color: _kMuted)),
                     ),
@@ -268,7 +270,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       icon: const Icon(Icons.g_mobiledata, size: 26,
                           color: Color(0xFF4285F4)),
-                      label: const Text('Continuar com Google'),
+                      label: Text(context.t.continuarGoogle),
                     ),
                   if (defaultTargetPlatform == TargetPlatform.iOS) ...[
                     OutlinedButton.icon(
@@ -283,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             fontSize: 16, fontWeight: FontWeight.w700),
                       ),
                       icon: const Icon(Icons.apple, size: 24),
-                      label: const Text('Continuar com Apple'),
+                      label: Text(context.t.continuarApple),
                     ),
                   ],
                 ],

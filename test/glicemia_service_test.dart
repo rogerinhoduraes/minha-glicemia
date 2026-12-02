@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minha_glicemia/models/paciente.dart';
@@ -118,6 +119,39 @@ void main() {
       expect(depois.last.nome, 'Almoço');
       expect(depois.last.horario, '12:00');
       expect(depois.where((r) => r.nome == 'Jantar'), hasLength(1));
+    });
+
+    test('cria as refeições padrão no idioma do aparelho, com chave', () async {
+      await service.garantirRefeicoesIniciais(nomes: {
+        'jejum': 'Fasting', 'pos_jejum': '2h after breakfast', 'almoco': 'Lunch',
+        'pos_almoco': '2h after lunch', 'cafe_tarde': 'Afternoon snack', 'jantar': 'Dinner',
+      });
+      final lista = await service.streamRefeicoes().first;
+      expect(lista.first.nome, 'Fasting');
+      expect(lista.map((r) => r.chave),
+          ['jejum', 'pos_jejum', 'almoco', 'pos_almoco', 'cafe_tarde', 'jantar']);
+      expect(lista.every(GlicemiaService.ehPadrao), isTrue);
+    });
+
+    test('não duplica as padrão antigas (sem chave) ao trocar o idioma', () async {
+      await service.garantirRefeicoesIniciais(); // conta antiga, em português
+      final refs = await db.collection('usuarios').doc('u1').collection('refeicoes').get();
+      for (final d in refs.docs) {
+        await d.reference.update({'chave': FieldValue.delete()});
+      }
+      await service.garantirRefeicoesIniciais(nomes: {'jejum': 'Fasting', 'almoco': 'Lunch'});
+      final lista = await service.streamRefeicoes().first;
+      expect(lista, hasLength(6));
+      expect(lista.every(GlicemiaService.ehPadrao), isTrue);
+    });
+
+    test('mantém a chave ao atualizar a refeição', () async {
+      await service.garantirRefeicoesIniciais();
+      final jejum = (await service.streamRefeicoes().first).first;
+      await service.atualizarRefeicao(jejum.copyWith(horario: '06:30'));
+      final depois = (await service.streamRefeicoes().first).first;
+      expect(depois.chave, 'jejum');
+      expect(depois.horario, '06:30');
     });
 
     test('reordena gravando a nova posição em ordem', () async {

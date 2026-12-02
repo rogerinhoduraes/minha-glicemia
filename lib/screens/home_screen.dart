@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/l10n.dart';
 import '../models/registro_glicemia.dart';
 import '../services/analytics_service.dart';
 import '../services/glicemia_service.dart';
+import '../services/unidade_service.dart';
 import '../widgets/form_registro.dart';
 import '../widgets/lista_historico.dart';
 
@@ -92,6 +94,7 @@ class _HeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    UnidadeService.observar(context);
     return Container(
       decoration: const BoxDecoration(color: _kHeader),
       child: SafeArea(
@@ -102,7 +105,7 @@ class _HeaderWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('Minha Glicemia',
+              Text(context.t.appTitle,
                 style: GoogleFonts.nunitoSans(
                   fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)),
               const SizedBox(height: 10),
@@ -111,12 +114,12 @@ class _HeaderWidget extends StatelessWidget {
                 builder: (ctx, snap) {
                   final r = snap.data?.firstOrNull;
                   if (r == null) {
-                    return Text('Nenhuma medição ainda',
+                    return Text(context.t.nenhumaMedicao,
                       style: GoogleFonts.nunitoSans(
                         fontSize: 13, color: Colors.white60));
                   }
                   final cor   = _glicoseCor(r.nivel);
-                  final label = _glicoseLabel(r.nivel);
+                  final label = L10n.nivel(r.nivel);
                   return Row(children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -129,7 +132,7 @@ class _HeaderWidget extends StatelessWidget {
                         Container(width: 8, height: 8,
                           decoration: BoxDecoration(color: cor, shape: BoxShape.circle)),
                         const SizedBox(width: 8),
-                        Text('${r.valor} mg/dL',
+                        Text(UnidadeService.comUnidade(r.valor),
                           style: GoogleFonts.nunitoSans(
                             fontSize: 15, fontWeight: FontWeight.w800,
                             color: Colors.white)),
@@ -153,11 +156,5 @@ class _HeaderWidget extends StatelessWidget {
     NivelGlicemia.normal    => const Color(0xFF34D399),
     NivelGlicemia.alto      => const Color(0xFFFBBF24),
     NivelGlicemia.muitoAlto => const Color(0xFFF87171),
-  };
-
-  String _glicoseLabel(NivelGlicemia nivel) => switch (nivel) {
-    NivelGlicemia.normal    => 'Normal',
-    NivelGlicemia.alto      => 'Alto',
-    NivelGlicemia.muitoAlto => 'Muito alto',
   };
 }
