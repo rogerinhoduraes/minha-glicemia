@@ -120,4 +120,3 @@ flutter build ipa --release                  # archive + IPA para a App Store
 | Capturas de tela das lojas | Só em português |
 | Páginas de suporte e privacidade (github.io) | Só em português |
 | Declaração de status de comerciante (Play) | Até 01/02/2027 |
-| Novas perguntas de classificação etária (Apple) | Até 15/01/2027 |
