@@ -38,6 +38,10 @@ files: [lib/screens/login_screen.dart, lib/screens/main_screen.dart, lib/service
   by: claude
 - [ ] Configurar login Google no iOS (CLIENT_ID + URL scheme) {#google-ios}
   from: agent
+- [x] Na exclusão de conta, só apagar os dados depois de garantir que a conta também será apagada {#exclusao-reauth}
+  by: claude
+  from: agent
+  tech: AuthService.deleteAccount reautentica só usuários Apple; para Google/e-mail, apagarDados() roda antes de user.delete() e um requires-recent-login deixava a conta viva sem dados (achado em 2026-12-02). Corrigido: reautentica Google (novo login) e e-mail (diálogo de senha) antes de apagar; testado no emulador Android 17 com conta descartável (senha errada não apaga nada; senha certa exclui e o login passa a falhar)
 
 ## Mostrar anúncios {#anuncios}
 tech: google_mobile_ads — UMP (consentimento), ATT, banner, intersticial
@@ -75,16 +79,27 @@ files: [android/**, ios/**, docs/**, pubspec.yaml]
 - [x] Enviar a versão 1.0.1 (foto do paciente + URL de marketing) para revisão da Apple {#asc-1-0-1}
   by: claude
   tech: build 1.0.1 (5) enviado para revisão em 2026-10-29 (Aguardando revisão, até 48 h), lançamento automático após aprovação
-- [ ] Depois da aprovação da 1.0.1: conferir o sellerUrl e liberar a veiculação de anúncios no AdMob {#admob-verificar}
-  from: agent
-  tech: 1) curl "https://itunes.apple.com/lookup?id=6823675779&country=br" e ver se sellerUrl = https://rogerinhoduraes.github.io; 2) AdMob > Apps > Minha Glicemia iOS > "Verificar se há atualizações" (o rastreamento do app-ads.txt pode levar dias); 3) status deve passar de "Requer revisão" para "Pronta"
-- [~] Vincular o app Android à loja no AdMob depois de publicar no Google Play {#admob-android}
+- [x] Depois da aprovação da 1.0.1: conferir o sellerUrl e liberar a veiculação de anúncios no AdMob {#admob-verificar}
   by: claude
   from: agent
-  tech: 2026-11-16: já existia o app ~3491152786 vinculado ao Play (o antigo ~8654114705 não aceita o pacote); migrado o código para ele (manifest, banner 7426528361, intersticial 3790535685), versão 1.0.1+7 enviada para análise do Google em 2026-11-16 (a 1.0.1+6 segue publicada desde 13/11); quando aprovada, conferir no AdMob se o app passa a "Pronta" e concluir esta tarefa. Antes: "Veiculação limitada"; depende da publicação no Google Play (app com.minhaglicemia.app, id 4974213702572799963); no AdMob, Apps > Minha Glicemia Android > vincular à loja, usar o novo pacote
+  tech: 1) curl "https://itunes.apple.com/lookup?id=6823675779&country=br" e ver se sellerUrl = https://rogerinhoduraes.github.io; 2) AdMob > Apps > Minha Glicemia iOS > "Verificar se há atualizações" (o rastreamento do app-ads.txt pode levar dias); 3) status deve passar de "Requer revisão" para "Pronta"
+- [x] Vincular o app Android à loja no AdMob depois de publicar no Google Play {#admob-android}
+  by: claude
+  from: agent
+  tech: 2026-11-16: já existia o app ~3491152786 vinculado ao Play (o antigo ~8654114705 não aceita o pacote); migrado o código para ele (manifest, banner 7426528361, intersticial 3790535685), versão 1.0.1+7 enviada para análise do Google em 2026-11-16 (a 1.0.1+6 segue publicada desde 13/11); quando aprovada, conferir no AdMob se o app passa a "Pronta" e concluir esta tarefa. 2026-12-02: AdMob mostra ~3491152786 "Pronta / Veiculação ativada" e app-ads.txt verificado (Play e App Store). Antes: "Veiculação limitada"; depende da publicação no Google Play (app com.minhaglicemia.app, id 4974213702572799963); no AdMob, Apps > Minha Glicemia Android > vincular à loja, usar o novo pacote
 - [ ] Depois que o Google liberar o app Android (revisão enviada em 2026-11-10, só Brasil): checar produção, produto e login {#android-pos-aprovacao}
   from: agent
   tech: 1) confirmar a aprovação da 1.0.1+7 (enviada em 2026-11-16) em Visão geral da publicação; 2) instalar da loja e testar login Google (SHA do Play App Signing já está no Firebase) e Apple não se aplica; 3) testar a compra remover_anuncios (produto ATIVO, BRL 4,90, 174 países, só distribuído no Brasil; testar com conta em Configurações > Testes de licença); 4) vincular no AdMob ({#admob-android}); 5) se rejeitado, ler Atividades de envio; 6) (feito: PRs #3 e #4 mergeados)
+- [x] Testar o app de ponta a ponta no Android 15+ e chamar enableEdgeToEdge() na MainActivity {#android-edge-to-edge}
+  by: claude
+  from: agent
+  tech: ação recomendada pelo Play Console na versão 7 (1.0.1); targetSdk 36 força edge-to-edge; MainActivity hoje é FlutterActivity pura. 2026-12-02: o Flutter já usa SystemUiMode.edgeToEdge por padrão (sem opt-out no SDK 36) e enableEdgeToEdge() é de ComponentActivity, então não foi adicionado; testado no emulador Android 17 (login, Início, Relatório com banner, menu Mais, diálogos): nada sob as barras do sistema
+- [ ] Mostrar glicemia em mmol/L para quem preferir {#unidade-mmol}
+  from: agent
+  tech: armazenamento segue em mg/dL inteiro; conversão na entrada, na exibição e no PDF (1 casa decimal, ÷18); padrão mg/dL, mmol/L por padrão só em regiões que usam essa unidade
+- [ ] Declarar o status de comerciante no Play Console até 01/02/2027 {#play-comerciante}
+  from: agent
+  tech: aviso da conta Novo Consultoria (4810291150440712710); declaração legal, quem preenche é o dono da conta
 - [!] Transferir o app Android da conta pessoal para a Novo Consultoria (4810291150440712710) {#play-transfer}
   from: agent
   tech: substituído em 2026-11-09 pelo novo pacote com.minhaglicemia.app ({#android-novo-pacote}); transferência não é mais necessária
@@ -95,6 +110,7 @@ files: [android/**, ios/**, docs/**, pubspec.yaml]
   tech: aprovado pelo Google em 2026-11-16 (versão 1.0.1+6, Brasil). applicationId novo, app Android novo no Firebase com SHA-1/SHA-256, google-services.json e firebase_options (bloco android) atualizados, AAB 1.0.1+5. Feito em 2026-11-10: app criado na Novo Consultoria (id 4974213702572799963), AAB em rascunho de produção, declarações (privacidade, anúncios, ID de publicidade, saúde, financeiro, governo), segurança dos dados em rascunho, ficha pt-BR com textos, ícone, gráfico (docs/store_assets/feature_graphic_1024x500.png) e 4 capturas. Falta: detalhes do login (conta teste), classificação IARC, público-alvo, enviar segurança dos dados, tablet se exigido, enviar para revisão; SHA do Play App Signing no Firebase e produto remover_anuncios já feitos em 2026-11-10
 
 ## decisions
+- 2026-12-02: lançamento global em 3 etapas: (1) correções de exclusão de conta e edge-to-edge, (2) unidade mmol/L opcional (armazenamento segue em mg/dL inteiro, padrão mg/dL), (3) tradução pt/en/es com gen-l10n; China fica fora (Firebase/AdMob/login Google bloqueados). Países e fichas nas lojas só com aprovação a cada passo.
 - 2026-11-16: Android passa a usar o app AdMob ~3491152786 (já vinculado ao Play) em vez do ~8654114705, que não pode receber o pacote novo; exige novo build (1.0.1+7).
 - 2026-10-16: intersticial só ao exportar PDF (antes do compartilhamento, cooldown de 3 min) — não após salvar medição, que é a ação central e frequente.
 - 2026-10-16: banner único no MainScreen (cobre Início e Relatório); IndexedStack manteria dois banners montados, um invisível.

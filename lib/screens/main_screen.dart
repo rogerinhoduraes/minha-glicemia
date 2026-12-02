@@ -107,16 +107,43 @@ class _MainScreenState extends State<MainScreen> {
       await _auth.deleteAccount(() async {
         await _service.deletarTodosDados();
         await FotoPerfilService().remover();
-      });
+      }, pedirSenha: _pedirSenha);
     } on FirebaseAuthException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(
-        e.code == 'requires-recent-login'
-            ? 'Por segurança, saia, entre novamente e repita a exclusão.'
-            : 'Não foi possível excluir a conta. Tente novamente.')));
+      messenger.showSnackBar(SnackBar(content: Text(switch (e.code) {
+        'wrong-password' || 'invalid-credential' => 'Senha incorreta. Nada foi apagado.',
+        'user-mismatch' => 'Entre com a mesma conta usada no app. Nada foi apagado.',
+        'requires-recent-login' => 'Por segurança, saia, entre novamente e repita a exclusão.',
+        _ => 'Não foi possível excluir a conta. Tente novamente.',
+      })));
     } catch (_) {
       messenger.showSnackBar(const SnackBar(
         content: Text('Não foi possível excluir a conta. Tente novamente.')));
     }
+  }
+
+  Future<String?> _pedirSenha() {
+    final ctrl = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirme sua senha'),
+        content: TextField(
+          controller: ctrl,
+          obscureText: true,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Senha'),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text),
+            child: const Text('Confirmar')),
+        ],
+      ),
+    );
   }
 
   @override
